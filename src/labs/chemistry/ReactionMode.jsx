@@ -3,9 +3,11 @@ import React, { useCallback, useMemo, useState } from 'react';
 import { ArrowRight, Check, CircleCheck, Play, RotateCcw, X } from 'lucide-react';
 import { LabCanvas } from '../../ui/three';
 import { ELEMENTS } from './elements';
+import { useTr } from '../../i18n/lang';
 import { BY_ID, formulaParts } from './match';
 import { MAX_COEF, REACTIONS, balanceRows, isBalanced } from './reactions';
 import ReactionScene from './ReactionScene';
+import { celebrate } from '../../ui/celebrate';
 
 const CAMERA = { position: [0, 1.2, 14], fov: 45, near: 0.1, far: 150 };
 
@@ -35,20 +37,22 @@ function Equation({ reaction, left, right }) {
 
 function Stepper({ id, value, onChange, disabled }) {
     const mol = BY_ID.get(id);
+    const tr = useTr();
     return (
         <div className="rx-step">
-            <button className="btn btn-icon" onClick={() => onChange(value - 1)} disabled={disabled || value <= 1} aria-label={`Меньше ${mol.formula}`}>−</button>
+            <button className="btn btn-icon" onClick={() => onChange(value - 1)} disabled={disabled || value <= 1} aria-label={tr('Меньше {f}', { f: mol.formula })}>−</button>
             <span className="rx-step-value">{value}</span>
-            <button className="btn btn-icon" onClick={() => onChange(value + 1)} disabled={disabled || value >= MAX_COEF} aria-label={`Больше ${mol.formula}`}>+</button>
+            <button className="btn btn-icon" onClick={() => onChange(value + 1)} disabled={disabled || value >= MAX_COEF} aria-label={tr('Больше {f}', { f: mol.formula })}>+</button>
             <span className="rx-step-name">
                 <b><Formula text={mol.formula} /></b>
-                <small>{mol.name.toLowerCase()}</small>
+                <small>{tr(mol.name).toLowerCase()}</small>
             </span>
         </div>
     );
 }
 
 export default function ReactionMode({ labels, zoom }) {
+    const tr = useTr();
     const [rid, setRid] = useState(REACTIONS[0].id);
     const reaction = REACTIONS.find(r => r.id === rid);
     const [left, setLeft] = useState(() => reaction.left.map(() => 1));
@@ -91,6 +95,7 @@ export default function ReactionMode({ labels, zoom }) {
 
     const onDone = useCallback(() => {
         setDone(true);
+        celebrate();
         setSolvedIds(s => new Set(s).add(rid));
     }, [rid]);
 
@@ -102,12 +107,12 @@ export default function ReactionMode({ labels, zoom }) {
 
             <aside className="lab-left chem-left">
                 <div className="panel">
-                    <div className="panel-title">Реакции · проведено {solvedIds.size} из {REACTIONS.length}</div>
+                    <div className="panel-title">{tr('Реакции · проведено {n} из {total}', { n: solvedIds.size, total: REACTIONS.length })}</div>
                     <div className="rx-list">
                         {REACTIONS.map(r => (
                             <button key={r.id} className={`btn rx-item${r.id === rid ? ' active' : ''}`} onClick={() => pick(r.id)}>
-                                {solvedIds.has(r.id) && <CircleCheck className="rx-check" aria-label="проведена" />}
-                                {r.name}
+                                {solvedIds.has(r.id) && <CircleCheck className="rx-check" aria-label={tr('проведена')} />}
+                                {tr(r.name)}
                             </button>
                         ))}
                     </div>
@@ -116,42 +121,42 @@ export default function ReactionMode({ labels, zoom }) {
 
             <aside className="lab-right chem-right">
                 <div className="panel chem-card rx-panel">
-                    <div className="panel-title">{done ? 'Реакция прошла' : 'Уравняйте реакцию'}</div>
+                    <div className="panel-title">{tr(done ? 'Реакция прошла' : 'Уравняйте реакцию')}</div>
                     {!done ? (
                         <>
-                            <div className="rx-group-title">Исходные вещества</div>
+                            <div className="rx-group-title">{tr('Исходные вещества')}</div>
                             {reaction.left.map(([id], i) => (
                                 <Stepper key={id} id={id} value={left[i]} onChange={v => change('left', i, v)} disabled={running} />
                             ))}
-                            <div className="rx-group-title">Продукты</div>
+                            <div className="rx-group-title">{tr('Продукты')}</div>
                             {reaction.right.map(([id], i) => (
                                 <Stepper key={id} id={id} value={right[i]} onChange={v => change('right', i, v)} disabled={running} />
                             ))}
                             <table className="rx-balance">
-                                <thead><tr><th>Атомы</th><th>слева</th><th>справа</th><th /></tr></thead>
+                                <thead><tr><th>{tr('Атомы')}</th><th>{tr('слева')}</th><th>{tr('справа')}</th><th /></tr></thead>
                                 <tbody>
                                     {rows.map(r => (
                                         <tr key={r.el} className={r.left === r.right ? 'ok' : 'bad'}>
                                             <td><i style={{ background: ELEMENTS[r.el].color }} />{r.el}</td>
                                             <td>{r.left}</td>
                                             <td>{r.right}</td>
-                                            <td>{r.left === r.right ? <Check className="ico rx-ok" aria-label="да" /> : <X className="ico rx-bad" aria-label="нет" />}</td>
+                                            <td>{r.left === r.right ? <Check className="ico rx-ok" aria-label={tr('да')} /> : <X className="ico rx-bad" aria-label={tr('нет')} />}</td>
                                         </tr>
                                     ))}
                                 </tbody>
                             </table>
                             <p className={`rx-status${balanced ? ' ok' : ''}`}>
-                                {balanced
+                                {tr(balanced
                                     ? 'Атомов каждого элемента поровну слева и справа. Можно проводить реакцию!'
-                                    : 'Атомы не появляются и не исчезают: меняйте коэффициенты, пока числа слева и справа не сравняются.'}
+                                    : 'Атомы не появляются и не исчезают: меняйте коэффициенты, пока числа слева и справа не сравняются.')}
                             </p>
                         </>
                     ) : (
                         <>
-                            <h2 className="rx-name">{reaction.name}</h2>
-                            <div className="chem-tags"><span className="chip">{reaction.type}</span><span className="chip">{reaction.heat}</span></div>
-                            <p className="rx-text">{reaction.text}</p>
-                            <p className="chem-note">{reaction.fact}</p>
+                            <h2 className="rx-name">{tr(reaction.name)}</h2>
+                            <div className="chem-tags"><span className="chip">{tr(reaction.type)}</span><span className="chip">{tr(reaction.heat)}</span></div>
+                            <p className="rx-text">{tr(reaction.text)}</p>
+                            <p className="chem-note">{tr(reaction.fact)}</p>
                         </>
                     )}
                 </div>
@@ -159,17 +164,17 @@ export default function ReactionMode({ labels, zoom }) {
 
             <div className="lab-toast rx-toast"><Equation reaction={reaction} left={left} right={right} /></div>
 
-            <nav className="lab-bottom chem-bar" aria-label="Действия">
+            <nav className="lab-bottom chem-bar" aria-label={tr('Действия')}>
                 {done ? (
-                    <button className="btn" onClick={() => { setRunKey(0); setDone(false); }}><RotateCcw /> Ещё раз</button>
+                    <button className="btn" onClick={() => { setRunKey(0); setDone(false); }}><RotateCcw /> {tr('Ещё раз')}</button>
                 ) : (
-                    <button className="btn" onClick={reveal} disabled={running}>Подсказка</button>
+                    <button className="btn" onClick={reveal} disabled={running}>{tr('Подсказка')}</button>
                 )}
                 <button className="btn btn-primary chem-main" onClick={run} disabled={!balanced || running}>
-                    {running ? 'Идёт реакция…' : <><Play /> Провести реакцию</>}
+                    {running ? tr('Идёт реакция…') : <><Play /> {tr('Провести реакцию')}</>}
                 </button>
                 {done && (
-                    <button className="btn" onClick={() => pick(REACTIONS[(REACTIONS.indexOf(reaction) + 1) % REACTIONS.length].id)}>Следующая <ArrowRight /></button>
+                    <button className="btn" onClick={() => pick(REACTIONS[(REACTIONS.indexOf(reaction) + 1) % REACTIONS.length].id)}>{tr('Следующая')} <ArrowRight /></button>
                 )}
             </nav>
         </>

@@ -1,74 +1,32 @@
-import React, { useState } from 'react';
-import { Atom, ChevronRight, Globe2, Grab, Hand, Lightbulb, Microscope, Pi, Ruler, Settings, Sigma, Telescope, Timer } from 'lucide-react';
+import React from 'react';
+import { ArrowRight, Atom, ChevronRight, Dumbbell, Globe2, Grab, Hand, History, Lightbulb, Microscope, Pi, Ruler, Settings, Sigma, Telescope, Timer } from 'lucide-react';
 import { useHandStatus } from '../hand/handStore';
 import { useHandSettings, setHandSettings } from '../hand/settings';
-import { startTracker } from '../hand/tracker';
 import { Emblem, Logo } from '../ui/Emblem';
-import { SUBJECTS } from '../ui/subjects';
+import { SUBJECTS, SUBJECT_BY_ID } from '../ui/subjects';
 import { LANGS, setLang, useLang, useTr } from '../i18n/lang';
+import { openDialog } from '../ui/dialogs';
+import { lastLesson } from '../ui/lastLesson';
+import { calmMotion, usePrefs } from '../ui/prefs';
+import { CameraStatus } from './SettingsDialog';
 import './Dashboard.css';
-
-const SENSITIVITY = [['low', 'Низкая'], ['medium', 'Средняя'], ['high', 'Высокая']];
-const DWELL = [[0, 'Выкл'], [700, '0,7 с'], [1000, '1 с'], [1500, '1,5 с']];
 
 function CameraControl() {
     const tr = useTr();
-    const settings = useHandSettings();
-    const { status, error, present } = useHandStatus();
-    const [open, setOpen] = useState(false);
-
-    const label = tr(!settings.cameraEnabled ? 'Управление руками выключено'
-        : status === 'loading' ? 'Запускаю камеру…'
-            : status === 'error' ? 'Ошибка камеры'
-                : present ? 'Рука найдена' : 'Покажите ладонь камере');
-
+    const { cameraEnabled } = useHandSettings();
+    const { status } = useHandStatus();
     return (
         <div className="camera-control">
-            <div className={`camera-state ${settings.cameraEnabled ? status : 'off'} ${present ? 'present' : ''}`}>
-                <span className="dot" />
-                {label}
-            </div>
-            {settings.cameraEnabled ? (
+            {cameraEnabled && <CameraStatus />}
+            {cameraEnabled ? (
                 <button className="btn" onClick={() => setHandSettings({ cameraEnabled: false })}>{tr('Выключить камеру')}</button>
             ) : (
-                <button className="btn btn-primary" onClick={() => setHandSettings({ cameraEnabled: true })}><Hand aria-hidden="true" />{tr('Включить управление руками')}</button>
+                <button className="btn btn-primary btn-glow" onClick={() => setHandSettings({ cameraEnabled: true })}>
+                    <Hand aria-hidden="true" className="wave" />{tr('Включить управление руками')}
+                </button>
             )}
-            <button className={`btn btn-icon ${open ? 'active' : ''}`} onClick={() => setOpen(o => !o)} title={tr('Настройки')} aria-label={tr('Настройки')}><Settings aria-hidden="true" /></button>
-
-            {open && (
-                <div className="settings-panel panel">
-                    <div className="panel-title">{tr('Чувствительность')}</div>
-                    <p className="muted small">{tr('Чем выше, тем меньше нужно двигать рукой. Высокая — если стоите далеко.')}</p>
-                    <div className="segmented">
-                        {SENSITIVITY.map(([value, text]) => (
-                            <button key={value} className={`btn btn-small ${settings.sensitivity === value ? 'active' : ''}`}
-                                onClick={() => setHandSettings({ sensitivity: value })}>{tr(text)}</button>
-                        ))}
-                    </div>
-                    <div className="panel-title">{tr('Нажатие задержкой руки')}</div>
-                    <div className="segmented">
-                        {DWELL.map(([value, text]) => (
-                            <button key={value} className={`btn btn-small ${settings.dwellMs === value ? 'active' : ''}`}
-                                onClick={() => setHandSettings({ dwellMs: value })}>{tr(text)}</button>
-                        ))}
-                    </div>
-                    <div className="panel-title">{tr('Окно камеры')}</div>
-                    <div className="segmented">
-                        <button className={`btn btn-small ${settings.showPreview ? 'active' : ''}`} onClick={() => setHandSettings({ showPreview: true })}>{tr('Показывать')}</button>
-                        <button className={`btn btn-small ${!settings.showPreview ? 'active' : ''}`} onClick={() => setHandSettings({ showPreview: false })}>{tr('Скрыть')}</button>
-                    </div>
-                    {status === 'error' && (
-                        <div className="settings-error">
-                            <p>{tr(error)}</p>
-                            <button className="btn btn-small" onClick={() => startTracker()}>{tr('Повторить')}</button>
-                        </div>
-                    )}
-                    <p className="muted small privacy">
-                        {tr('Видео с камеры обрабатывается только на этом компьютере и никуда не отправляется.')}{' '}
-                        {tr('Библиотека MediaPipe (Google) может отправлять обезличенную статистику работы.')}
-                    </p>
-                </div>
-            )}
+            <button className={`btn btn-icon top-settings${status === 'error' ? ' has-error' : ''}`} onClick={() => openDialog('settings')}
+                title={tr('Настройки')} aria-label={tr('Настройки')}><Settings aria-hidden="true" /></button>
         </div>
     );
 }
@@ -81,7 +39,7 @@ function greeting() {
     return 'Здравствуйте';
 }
 
-// Faint outline drawings in the background, like doodles in the margins of an exercise book
+// Faint outline drawings in the background, like doodles in the margins of an exercise book; they drift slowly
 const DOODLES = [
     { Icon: Atom, x: '6%', y: '24%', s: 120, r: -12 },
     { Icon: Sigma, x: '88%', y: '18%', s: 96, r: 10 },
@@ -92,6 +50,24 @@ const DOODLES = [
     { Icon: Pi, x: '30%', y: '7%', s: 80, r: -8 },
     { Icon: Lightbulb, x: '58%', y: '48%', s: 70, r: 12 },
 ];
+
+function Backdrop() {
+    return (
+        <div className="dashboard-bg" aria-hidden="true">
+            <span className="aurora a1" />
+            <span className="aurora a2" />
+            <span className="aurora a3" />
+            {DOODLES.map((d, i) => {
+                const Doodle = d.Icon;
+                return (
+                    <span key={i} className="doodle" style={{ left: d.x, top: d.y, '--r': `${d.r}deg`, '--i': i }}>
+                        <Doodle style={{ width: d.s, height: d.s }} strokeWidth={1.2} />
+                    </span>
+                );
+            })}
+        </div>
+    );
+}
 
 // РУС / ҚАЗ switch for the whole interface
 function LangSwitch() {
@@ -107,16 +83,16 @@ function LangSwitch() {
     );
 }
 
-function SubjectCard({ s, onOpen }) {
+function SubjectCard({ s, i, onOpen }) {
     const tr = useTr();
     return (
-        <article className="module-card" style={{ '--accent': s.color }}>
+        <article className="module-card" style={{ '--accent': s.color, '--i': i }}>
             <button className="module-main" onClick={() => onOpen(s.id)}>
                 <span className="module-top">
-                    <Emblem id={s.id} size="3.1rem" />
+                    <Emblem id={s.id} size="3.2rem" />
                     <span className="module-grade">{tr(s.grades)}</span>
                 </span>
-                <span className="module-title">{tr(s.title)}</span>
+                <span className="module-title">{tr(s.title)}<ArrowRight className="module-go" aria-hidden="true" /></span>
                 <span className="module-desc">{tr(s.desc)}</span>
             </button>
             <div className="module-modes">
@@ -132,47 +108,82 @@ function SubjectCard({ s, onOpen }) {
     );
 }
 
-export const Dashboard = ({ onOpen }) => {
+// Eighth tile: the three gestures, animated, and the warm-up
+function HandCard({ i }) {
     const tr = useTr();
     return (
-    <div className="dashboard">
-        <div className="dashboard-bg" aria-hidden="true">
-            {DOODLES.map((d, i) => {
-                const Doodle = d.Icon;
-                return <Doodle key={i} className="doodle" style={{ left: d.x, top: d.y, width: d.s, height: d.s, transform: `rotate(${d.r}deg)` }} strokeWidth={1.2} />;
-            })}
-        </div>
-
-        <header className="dashboard-top">
-            <div className="brand">
-                <Logo size={48} />
-                <div className="brand-text">
-                    <span className="brand-name">EduLab <b>3D</b></span>
-                    <span className="brand-sub">{tr('Интерактивные 3D-уроки')}</span>
-                </div>
-            </div>
-            <div className="dashboard-top-actions">
-                <LangSwitch />
-                <CameraControl />
-            </div>
-        </header>
-
-        <main className="dashboard-main">
-            <div className="dashboard-hero">
-                <div>
-                    <h1 className="dashboard-heading">{tr(greeting())}! <span>{tr('Какой урок сегодня?')}</span></h1>
-                    <p>{tr('Выберите предмет — или сразу тему внутри него.')}</p>
-                </div>
-                <ul className="help-strip" aria-label={tr('Управление руками')}>
-                    <li title={tr('Ведите ладонью — двигается курсор')}><span className="help-ico"><Hand aria-hidden="true" /></span><span><b>{tr('Ладонь')}</b> — {tr('курсор')}</span></li>
-                    <li title={tr('Задержите курсор на кнопке — она нажмётся')}><span className="help-ico"><Timer aria-hidden="true" /></span><span><b>{tr('Задержка')}</b> — {tr('нажать')}</span></li>
-                    <li title={tr('Щипок или кулак — схватить, вращать, нажать сразу')}><span className="help-ico"><Grab aria-hidden="true" /></span><span><b>{tr('Кулак')}</b> — {tr('схватить')}</span></li>
+        <article className="module-card hand-card" style={{ '--accent': 'var(--chem)', '--i': i }}>
+            <div className="hand-card-body">
+                <div className="hand-card-title"><Hand aria-hidden="true" />{tr('Управление жестами')}</div>
+                <ul className="gesture-list">
+                    <li><span className="gesture-ico g-palm"><Hand aria-hidden="true" /></span><span><b>{tr('Ладонь')}</b> — {tr('курсор')}</span></li>
+                    <li><span className="gesture-ico g-dwell"><Timer aria-hidden="true" /></span><span><b>{tr('Задержка')}</b> — {tr('нажать')}</span></li>
+                    <li><span className="gesture-ico g-fist"><Grab aria-hidden="true" /></span><span><b>{tr('Кулак')}</b> — {tr('схватить')}</span></li>
                 </ul>
             </div>
-            <div className="module-grid">
-                {SUBJECTS.map(s => <SubjectCard key={s.id} s={s} onOpen={onOpen} />)}
+            <div className="module-modes">
+                <button className="module-mode warmup" onClick={() => openDialog('tutorial')}>
+                    <Dumbbell aria-hidden="true" />{tr('Разминка для рук')}<ChevronRight aria-hidden="true" />
+                </button>
             </div>
-        </main>
-    </div>
+        </article>
+    );
+}
+
+// "Continue: Chemistry · Reactions" — back to where the last lesson stopped
+function ContinueButton({ onOpen }) {
+    const tr = useTr();
+    const route = lastLesson();
+    const [id, modeId] = (route || '').split('/');
+    const s = SUBJECT_BY_ID[id];
+    if (!s) return null;
+    const mode = s.modes?.find(m => m.id === modeId);
+    return (
+        <button className="continue-btn" style={{ '--accent': s.color }} onClick={() => onOpen(route)}>
+            <Emblem id={s.id} size="2.6rem" />
+            <span className="continue-text">
+                <span className="continue-kicker"><History aria-hidden="true" />{tr('Продолжить урок')}</span>
+                <b>{tr(s.title)}{mode && <> · {tr(mode.label)}</>}</b>
+            </span>
+            <ArrowRight className="continue-go" aria-hidden="true" />
+        </button>
+    );
+}
+
+export const Dashboard = ({ onOpen }) => {
+    const tr = useTr();
+    usePrefs(); // re-render when "Animations" changes: the logo's electron is an SVG animation, not CSS
+    return (
+        <div className="dashboard">
+            <Backdrop />
+
+            <header className="dashboard-top">
+                <div className="brand">
+                    <Logo size={50} animated={!calmMotion()} />
+                    <div className="brand-text">
+                        <span className="brand-name">EduLab <b>3D</b></span>
+                        <span className="brand-sub">{tr('Интерактивные 3D-уроки')}</span>
+                    </div>
+                </div>
+                <div className="dashboard-top-actions">
+                    <LangSwitch />
+                    <CameraControl />
+                </div>
+            </header>
+
+            <main className="dashboard-main">
+                <div className="dashboard-hero">
+                    <div className="hero-text">
+                        <h1 className="dashboard-heading">{tr(greeting())}! <span>{tr('Какой урок сегодня?')}</span></h1>
+                        <p>{tr('Выберите предмет — или сразу тему внутри него.')}</p>
+                    </div>
+                    <ContinueButton onOpen={onOpen} />
+                </div>
+                <div className="module-grid">
+                    {SUBJECTS.map((s, i) => <SubjectCard key={s.id} s={s} i={i} onOpen={onOpen} />)}
+                    <HandCard i={SUBJECTS.length} />
+                </div>
+            </main>
+        </div>
     );
 };

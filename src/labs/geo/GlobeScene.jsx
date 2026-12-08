@@ -10,6 +10,7 @@ import { getTexture } from '../cosmos/textures';
 import { Arc, CityDot, GeoLine, Graticule, Marker } from './GlobeParts';
 import { OccludeCtx } from './occlude';
 import { CITIES, LINES, faceRotation, latText, lonText, toLatLon } from './geo';
+import { geoKk } from './geoText';
 
 const START_ROTATION = [0.25, -2.3, 0];
 const hit = { ndc: new THREE.Vector2(), local: new THREE.Vector3() };
@@ -41,7 +42,7 @@ function stepGlobe(state, dt, g, st, focus, spin, zoom) {
 function writeHud(h, st, p) {
     if (!h?.el) return;
     h.last = p;
-    const text = p ? `${latText(p.lat)} · ${lonText(p.lon)}` : '';
+    const text = p ? geoKk(`${latText(p.lat)} · ${lonText(p.lon)}`) : '';
     if (text === st.text) return;
     st.text = text;
     h.el.textContent = text;

@@ -38,16 +38,39 @@ const subscribe = l => {
 
 export const useLang = () => useSyncExternalStore(subscribe, getLang);
 
-// Translate one phrase for a language. "Known phrase: details" keeps the details as they are (error messages).
-export function trFor(l, ru) {
+function lookup(l, ru) {
     if (l !== 'kk' || typeof ru !== 'string') return ru;
     if (KK[ru]) return KK[ru];
+    // "Known phrase: details" keeps the details as they are (error messages)
     const cut = ru.indexOf(': ');
     return cut > 0 && KK[ru.slice(0, cut)] ? `${KK[ru.slice(0, cut)]}${ru.slice(cut)}` : ru;
 }
 
-// In components: const tr = useTr(); tr('Меню')
+// Translate one phrase for a language. {name} placeholders are filled from vars after the lookup:
+// trFor('kk', 'Решено: {n}', { n: 3 })
+export function trFor(l, ru, vars) {
+    const text = lookup(l, ru);
+    return vars ? text.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m)) : text;
+}
+
+// In components: const tr = useTr(); tr('Меню'), tr('Решено: {n}', { n })
 export function useTr() {
     const l = useLang();
-    return useCallback(ru => trFor(l, ru), [l]);
+    return useCallback((ru, vars) => trFor(l, ru, vars), [l]);
+}
+
+// Messages kept in state as [text, vars] are translated when shown, so they follow a language switch.
+// String vars are translated too; a var whose name ends in "Low" is also lowercased (a name inside a sentence).
+export function useSay() {
+    const tr = useTr();
+    return useCallback(msg => {
+        if (!msg) return null;
+        const [text, vars = {}] = Array.isArray(msg) ? msg : [msg];
+        const done = {};
+        for (const [k, v] of Object.entries(vars)) {
+            const t = typeof v === 'string' ? tr(v) : v;
+            done[k] = k.endsWith('Low') && typeof t === 'string' ? t.toLowerCase() : t;
+        }
+        return tr(text, done);
+    }, [tr]);
 }

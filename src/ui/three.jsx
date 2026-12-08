@@ -3,6 +3,7 @@ import React, { Suspense } from 'react';
 import { Canvas } from '@react-three/fiber';
 import { Html } from '@react-three/drei';
 import { HandPointer } from '../hand/three';
+import { useTr } from '../i18n/lang';
 
 // Studio-style lighting without drei <Environment> (which downloads HDRs from a CDN and crashes offline)
 export function LabLights({ intensity = 1 }) {
@@ -30,10 +31,12 @@ export function LabCanvas({ children, camera = { position: [0, 0, 8], fov: 50 },
 }
 
 // Crisp, Cyrillic-safe text label in 3D space (use instead of drei <Text>, which fetches fonts from a CDN)
+// Plain-text labels follow the interface language (Html renders outside the canvas tree, so translate here)
 export function Label3D({ position, children, color, style, ...props }) {
+    const tr = useTr();
     return (
         <Html position={position} center zIndexRange={[5, 0]} {...props}>
-            <div className="label-3d" style={{ ...(color ? { borderColor: color } : null), ...style }}>{children}</div>
+            <div className="label-3d" style={{ ...(color ? { borderColor: color } : null), ...style }}>{typeof children === 'string' ? tr(children) : children}</div>
         </Html>
     );
 }

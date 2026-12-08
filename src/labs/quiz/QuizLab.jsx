@@ -12,6 +12,7 @@ import Confetti from './Confetti';
 import { TOPICS, MIXED } from './questions';
 import { LETTERS, TEAMS, TIMER_SECONDS, buildRound, resultTitle, topicById } from './quizLogic';
 import './quiz.css';
+import { playSound } from '../../ui/sound';
 
 const SETTINGS_KEY = 'edulab_quiz_settings_v1';
 const COUNTS = [5, 10, 15];
@@ -115,8 +116,8 @@ function SetupScreen({ settings, onChange, onStart, locked }) {
             </div>
             {settings.teams && (
                 <p className="quiz-setup-note">
-                    Команды <b style={{ color: TEAMS[0].color }}>{TEAMS[0].label}</b> и{' '}
-                    <b style={{ color: TEAMS[1].color }}>{TEAMS[1].label}</b> отвечают по очереди
+                    {tr('Команды')} <b style={{ color: TEAMS[0].color }}>{tr(TEAMS[0].label)}</b> {tr('и')}{' '}
+                    <b style={{ color: TEAMS[1].color }}>{tr(TEAMS[1].label)}</b> {tr('отвечают по очереди')}
                 </p>
             )}
         </div>
@@ -140,22 +141,23 @@ function QuestionScreen({ question, index, total, results, chosen, team, timeLef
     const waiting = !answered && timerOn && timeLeft > 0;
     const isLast = index + 1 >= total;
     const ok = answered && chosen === question.correct;
+    const tr = useTr();
 
     return (
         <div className="quiz-play" key={index}>
             <div className="quiz-progress">
-                <span className="quiz-topic-chip" style={{ '--topic': topic.color }}>{topic.icon} {topic.label}</span>
-                <span className="quiz-counter">Вопрос <b>{index + 1}</b> из {total}</span>
+                <span className="quiz-topic-chip" style={{ '--topic': topic.color }}>{tr(topic.label)}</span>
+                <span className="quiz-counter">{tr('Вопрос')} <b>{index + 1}</b> / {total}</span>
                 <ProgressDots total={total} results={results} index={index} />
             </div>
 
             {team && (
                 <div className="quiz-turn" style={{ '--team': team.color }}>
-                    Отвечает команда: <b>{team.icon} {team.label}</b>
+                    {tr('Отвечает команда:')} <b>{tr(team.label)}</b>
                 </div>
             )}
 
-            <h2 className="quiz-question">{question.q}</h2>
+            <h2 className="quiz-question">{tr(question.q)}</h2>
 
             <div className={`quiz-grid${waiting ? ' is-waiting' : ''}${answered ? ' is-answered' : ''}`}>
                 {question.options.map((opt, i) => {
@@ -171,9 +173,9 @@ function QuestionScreen({ question, index, total, results, chosen, team, timeLef
                             disabled={answered || waiting || locked}
                             onClick={(e) => onAnswer(i, e.currentTarget)}>
                             <span className="quiz-tile-letter">{LETTERS[i]}</span>
-                            <span className="quiz-tile-text">{opt}</span>
-                            {state === ' is-correct' && <CircleCheck className="quiz-tile-mark" aria-label="верно" />}
-                            {state === ' is-wrong' && <CircleX className="quiz-tile-mark" aria-label="неверно" />}
+                            <span className="quiz-tile-text">{tr(opt)}</span>
+                            {state === ' is-correct' && <CircleCheck className="quiz-tile-mark" aria-label={tr('верно')} />}
+                            {state === ' is-wrong' && <CircleX className="quiz-tile-mark" aria-label={tr('неверно')} />}
                         </button>
                     );
                 })}
@@ -184,13 +186,13 @@ function QuestionScreen({ question, index, total, results, chosen, team, timeLef
                     <div className={`quiz-feedback ${ok ? 'good' : 'bad'}`}>
                         <div className="quiz-feedback-text">
                             <div className="quiz-verdict">
-                                {ok ? <><CircleCheck className="ico" aria-hidden="true" /> Верно!</> : <><CircleX className="ico" aria-hidden="true" /> Неверно. Правильный ответ: {LETTERS[question.correct]}</>}
-                                {team && ok && <span className="quiz-verdict-team" style={{ color: team.color }}> +1 {team.label}</span>}
+                                {ok ? <><CircleCheck className="ico" aria-hidden="true" /> {tr('Верно!')}</> : <><CircleX className="ico" aria-hidden="true" /> {tr('Неверно. Правильный ответ: {letter}', { letter: LETTERS[question.correct] })}</>}
+                                {team && ok && <span className="quiz-verdict-team" style={{ color: team.color }}> +1 {tr(team.label)}</span>}
                             </div>
-                            <p className="quiz-explain">{question.explain}</p>
+                            <p className="quiz-explain">{tr(question.explain)}</p>
                         </div>
                         <button className="btn btn-primary quiz-next" disabled={locked} onClick={onNext}>
-                            {isLast ? <>Итоги <Flag /></> : <>Дальше <ArrowRight /></>}
+                            {isLast ? <>{tr('Итоги')} <Flag /></> : <>{tr('Дальше')} <ArrowRight /></>}
                         </button>
                     </div>
                 ) : timerOn ? (
@@ -198,15 +200,15 @@ function QuestionScreen({ question, index, total, results, chosen, team, timeLef
                         <TimerRing left={timeLeft} />
                         {waiting ? (
                             <>
-                                <p className="quiz-wait-text">Думаем! Голосуйте поднятой рукой: <b>А, Б, В или Г?</b></p>
-                                <button className="btn" disabled={locked} onClick={onSkipTimer}>Отвечать сейчас</button>
+                                <p className="quiz-wait-text">{tr('Думаем! Голосуйте поднятой рукой:')} <b>{tr('А, Б, В или Г?')}</b></p>
+                                <button className="btn" disabled={locked} onClick={onSkipTimer}>{tr('Отвечать сейчас')}</button>
                             </>
                         ) : (
-                            <p className="quiz-wait-text time-up">Время вышло! Выберите ответ</p>
+                            <p className="quiz-wait-text time-up">{tr('Время вышло! Выберите ответ')}</p>
                         )}
                     </div>
                 ) : (
-                    <p className="quiz-hint">Наведите руку на ответ и задержите — или сожмите кулак</p>
+                    <p className="quiz-hint">{tr('Наведите руку на ответ и задержите — или сожмите кулак')}</p>
                 )}
             </div>
         </div>
@@ -220,6 +222,7 @@ function ResultsScreen({ results, total, teams, locked, onAgain, onSetup, onMenu
     const teamAsked = TEAMS.map((_, t) => results.filter((_, i) => i % 2 === t).length);
     const winner = teamScores[0] === teamScores[1] ? null : teamScores[0] > teamScores[1] ? 0 : 1;
     const ResultIcon = teams ? (winner === null ? Handshake : Crown) : RESULT_ICONS[icon];
+    const tr = useTr();
 
     return (
         <div className="quiz-results">
@@ -227,32 +230,32 @@ function ResultsScreen({ results, total, teams, locked, onAgain, onSetup, onMenu
             {teams ? (
                 <>
                     <h2 className="quiz-results-title">
-                        {winner === null ? 'Ничья!' : <>Победили <span style={{ color: TEAMS[winner].color }}>{TEAMS[winner].label}</span>!</>}
+                        {winner === null ? tr('Ничья!') : <>{tr('Победили')} <span style={{ color: TEAMS[winner].color }}>{tr(TEAMS[winner].label)}</span>!</>}
                     </h2>
                     <div className="quiz-team-final">
                         {TEAMS.map((t, i) => (
                             <div key={t.id} className={`quiz-team-card${winner === i ? ' winner' : ''}`} style={{ '--team': t.color }}>
-                                <span className="quiz-team-name"><i className="quiz-team-dot" />{t.label}</span>
+                                <span className="quiz-team-name"><i className="quiz-team-dot" />{tr(t.label)}</span>
                                 <span className="quiz-team-score">{teamScores[i]}</span>
-                                <span className="muted">из {teamAsked[i]}</span>
+                                <span className="muted">/ {teamAsked[i]}</span>
                             </div>
                         ))}
                     </div>
                 </>
             ) : (
                 <>
-                    <h2 className="quiz-results-title">{title}</h2>
-                    <div className="quiz-score-big"><b>{correct}</b> из {total}</div>
-                    <p className="quiz-results-note">правильных ответов · {note}</p>
+                    <h2 className="quiz-results-title">{tr(title)}</h2>
+                    <div className="quiz-score-big"><b>{correct}</b> / {total}</div>
+                    <p className="quiz-results-note">{tr('правильных ответов')} · {tr(note)}</p>
                 </>
             )}
             <div className="quiz-dots large">
                 {results.map((r, i) => <span key={i} className={`quiz-dot ${r ? 'ok' : 'bad'}`} />)}
             </div>
             <div className="quiz-results-actions">
-                <button className="btn btn-primary" disabled={locked} onClick={onAgain}><RotateCcw /> Ещё раз</button>
-                <button className="btn" disabled={locked} onClick={onSetup}>Сменить тему</button>
-                <button className="btn btn-ghost" disabled={locked} onClick={onMenu}><ArrowLeft /> Меню</button>
+                <button className="btn btn-primary" disabled={locked} onClick={onAgain}><RotateCcw /> {tr('Ещё раз')}</button>
+                <button className="btn" disabled={locked} onClick={onSetup}>{tr('Сменить тему')}</button>
+                <button className="btn btn-ghost" disabled={locked} onClick={onMenu}><ArrowLeft /> {tr('Меню')}</button>
             </div>
         </div>
     );
@@ -317,6 +320,7 @@ export default function QuizLab({ onBack }) {
         setChosen(i);
         setResults(r => [...r, ok]);
         setLocked(true);
+        playSound(ok ? 'success' : 'error');
         if (ok && el) {
             const rect = el.getBoundingClientRect();
             confettiRef.current?.burst(rect.left + rect.width / 2, rect.top + rect.height / 2, 60);
@@ -328,6 +332,7 @@ export default function QuizLab({ onBack }) {
             setPhase('results');
             setLocked(true);
             const correct = results.filter(Boolean).length;
+            if (correct > 0) playSound('success');
             if (round.teams || correct / results.length >= 0.5) confettiRef.current?.rain(260);
             else if (correct > 0) confettiRef.current?.rain(80);
             return;
@@ -366,7 +371,7 @@ export default function QuizLab({ onBack }) {
                         const score = results.filter((r, i) => r && i % 2 === ti).length;
                         return (
                             <div key={t.id} className={`quiz-score-pill${team?.id === t.id ? ' active' : ''}`} style={{ '--team': t.color }}>
-                                <span><i className="quiz-team-dot" />{t.label}</span>
+                                <span><i className="quiz-team-dot" />{tr(t.label)}</span>
                                 <b key={score} className="quiz-score-num">{score}</b>
                             </div>
                         );
@@ -376,7 +381,7 @@ export default function QuizLab({ onBack }) {
                 <div className="quiz-score-pill solo">
                     <span>{tr('Правильно')}</span>
                     <b key={correctCount} className="quiz-score-num">{correctCount}</b>
-                    <span className="muted">из {results.length}</span>
+                    <span className="muted">/ {results.length}</span>
                 </div>
             )}
             <button className="btn btn-small btn-ghost" onClick={toSetup}><X /> {tr('Завершить')}</button>

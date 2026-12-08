@@ -78,18 +78,86 @@
     border-radius: 999px;
     background: rgba(10, 14, 28, 0.85);
     color: #fff;
-    font: 600 1.1rem/1.4 var(--font-body, sans-serif);
+    font: 600 1.05rem/1.4 var(--font-body, sans-serif);
     border: 1px solid rgba(255, 255, 255, 0.2);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    animation: label-in 0.18s var(--ease-out, ease-out);
+}
+
+@keyframes label-in {
+    from { opacity: 0; transform: translateX(-6px); }
+}
+
+.hand-cursor.label-left .hand-cursor-label {
+    left: auto;
+    right: 44px;
 }
 
 .hand-cursor-label:empty {
     display: none;
 }
 
-/* Elements under the hand cursor get .hand-hover (CSS :hover doesn't fire for the virtual cursor) */
-.hand-hover {
-    outline: 3px solid var(--accent, #22d3ee) !important;
-    outline-offset: 3px;
+/* Elements under the hand cursor get .hand-hover (CSS :hover doesn't fire for the virtual cursor);
+   the glowing frame below is drawn over them, so they need no outline of their own */
+
+/* Glowing frame that glides from control to control and fills up while the hand dwells */
+.hand-focus {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 9999;
+    pointer-events: none;
+    border: 3px solid var(--accent, #22d3ee);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent, #22d3ee) 22%, transparent), 0 0 26px color-mix(in srgb, var(--accent, #22d3ee) 55%, transparent);
+    opacity: 0;
+    overflow: hidden;
+    transition: transform 0.16s var(--ease-out, ease-out), width 0.16s var(--ease-out, ease-out), height 0.16s var(--ease-out, ease-out),
+        opacity 0.18s, border-radius 0.16s;
+}
+
+.hand-focus.on {
+    opacity: 1;
+}
+
+.hand-focus-fill {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, color-mix(in srgb, var(--accent, #22d3ee) 16%, transparent), color-mix(in srgb, var(--accent, #22d3ee) 34%, transparent));
+    clip-path: inset(0 calc((1 - var(--p, 0)) * 100%) 0 0);
+}
+
+.hand-focus.pressed {
+    animation: focus-press 0.3s var(--ease-out, ease-out);
+}
+
+@keyframes focus-press {
+    40% { box-shadow: 0 0 0 10px color-mix(in srgb, var(--accent, #22d3ee) 30%, transparent), 0 0 40px var(--accent, #22d3ee); }
+}
+
+/* expanding ring where a hand click landed */
+.hand-ripple {
+    position: fixed;
+    z-index: 10001;
+    width: 90px;
+    height: 90px;
+    margin: -45px 0 0 -45px;
+    border-radius: 50%;
+    border: 3px solid var(--accent, #22d3ee);
+    pointer-events: none;
+    animation: hand-ripple 0.55s var(--ease-out, ease-out) forwards;
+}
+
+@keyframes hand-ripple {
+    from { transform: scale(0.3); opacity: 1; }
+    to { transform: scale(1.4); opacity: 0; }
+}
+
+/* grab-scrolling a list: the dot stretches into a vertical pill */
+.hand-cursor.scrolling .hand-cursor-dot {
+    height: 34px;
+    top: -17px;
+    border-radius: 8px;
+    background: #fbbf24;
 }
 
 .camera-preview {
