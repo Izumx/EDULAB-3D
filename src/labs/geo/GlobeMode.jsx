@@ -3,18 +3,23 @@ import React, { useRef, useState } from 'react';
 import { ArrowRight, Star, Target } from 'lucide-react';
 import { LabCanvas } from '../../ui/three';
 import GlobeScene from './GlobeScene';
+import { useLang, useTr } from '../../i18n/lang';
+import { geoKk } from './geoText';
 import { CITIES, CITY_BY_ID, LINES, distanceKm, latInt, latText, lonInt, lonText, starsFor } from './geo';
 
 const CAMERA = { position: [0, 0, 4.3], fov: 40, near: 0.1, far: 100 };
 const SHORT = { equator: 'Экватор', tropicN: 'Тропик Рака', tropicS: 'Тропик Козерога', polarN: 'Полярный круг С', polarS: 'Полярный круг Ю', prime: 'Гринвич 0°', dateline: 'Меридиан 180°' };
 // n of 3 stars, filled ones in gold
-const STARS = n => (
-    <span className="geo-stars" aria-label={`${n} из 3`}>
+const STARS = (n, tr) => (
+    <span className="geo-stars" aria-label={tr('{n} из 3', { n })}>
         {[0, 1, 2].map(i => <Star key={i} className={`ico${i < n ? ' on' : ''}`} aria-hidden="true" />)}
     </span>
 );
 
 export default function GlobeMode() {
+    const tr = useTr();
+    const lang = useLang();
+    const g = t => geoKk(t, lang);
     const [selected, setSelected] = useState(null);
     const [focus, setFocus] = useState({ key: 0, lat: null, lon: null });
     const [lines, setLines] = useState(['equator', 'prime']);
@@ -71,7 +76,7 @@ export default function GlobeMode() {
     let arc = null;
     if (task?.answer) {
         markers.push({ lat: task.target.lat, lon: task.target.lon, color: '#4ade80', label: task.target.name });
-        markers.push({ lat: task.answer.lat, lon: task.answer.lon, color: '#f87171', label: 'Ваш ответ' });
+        markers.push({ lat: task.answer.lat, lon: task.answer.lon, color: '#f87171', label: 'Ваш ответ' }); // Label3D translates it
         arc = { a: task.target, b: task.answer, color: '#f8fafc' };
     }
 
@@ -86,14 +91,14 @@ export default function GlobeMode() {
 
             <aside className="lab-left geo-left">
                 <div className="panel geo-panel">
-                    <div className="panel-title">{task ? 'Города скрыты' : 'Города и места'}</div>
+                    <div className="panel-title">{tr(task ? 'Города скрыты' : 'Города и места')}</div>
                     {task ? (
-                        <p className="geo-muted">Найдите точку только по координатам — как на настоящей карте.</p>
+                        <p className="geo-muted">{tr('Найдите точку только по координатам — как на настоящей карте.')}</p>
                     ) : (
                         <div className="geo-cities">
                             {CITIES.map(c => (
                                 <button key={c.id} className={`btn geo-city${selected === c.id ? ' active' : ''}`} onClick={() => onCity(c.id)}>
-                                    {c.name.replace('Станция «Восток»', 'Восток').replace('Рио-де-Жанейро', 'Рио')}
+                                    {tr(c.name.replace('Станция «Восток»', 'Восток').replace('Рио-де-Жанейро', 'Рио'))}
                                 </button>
                             ))}
                         </div>
@@ -103,64 +108,64 @@ export default function GlobeMode() {
 
             <aside className="lab-right geo-right">
                 <div className="panel geo-panel">
-                    <div className="panel-title">Линии на глобусе</div>
+                    <div className="panel-title">{tr('Линии на глобусе')}</div>
                     <div className="geo-lines">
                         {LINES.map(l => (
                             <button key={l.id} className={`btn geo-line${lines.includes(l.id) ? ' active' : ''}`} onClick={() => toggleLine(l.id)}
                                 aria-pressed={lines.includes(l.id)} style={{ '--c': l.color }}>
-                                <i />{SHORT[l.id]}
+                                <i />{tr(SHORT[l.id])}
                             </button>
                         ))}
                     </div>
-                    {!task && <p className="geo-line-text"><b>{line.name}.</b> {line.text}</p>}
+                    {!task && <p className="geo-line-text"><b>{tr(line.name)}.</b> {g(tr(line.text))}</p>}
                 </div>
 
                 {task ? (
                     <div className="panel geo-card geo-task">
-                        <div className="panel-title"><Target className="ico" aria-hidden="true" />Найдите точку · {STARS(Math.min(3, Math.round(score.rounds ? score.stars / score.rounds : 0)))} {score.rounds ? `(${score.rounds})` : ''}</div>
-                        <div className="geo-coords">{latInt(task.target.lat)}<br />{lonInt(task.target.lon)}</div>
+                        <div className="panel-title"><Target className="ico" aria-hidden="true" />{tr('Найдите точку')} · {STARS(Math.min(3, Math.round(score.rounds ? score.stars / score.rounds : 0)), tr)} {score.rounds ? `(${score.rounds})` : ''}</div>
+                        <div className="geo-coords">{g(latInt(task.target.lat))}<br />{g(lonInt(task.target.lon))}</div>
                         {!task.answer ? (
-                            <p className="geo-muted">Нажмите на глобус там, где, по-вашему, находится эта точка. Мышью или рукой.</p>
+                            <p className="geo-muted">{tr('Нажмите на глобус там, где, по-вашему, находится эта точка. Мышью или рукой.')}</p>
                         ) : (
                             <>
                                 <p className="geo-result">
-                                    <b>{task.target.name}</b> — вы промахнулись на <b>{Math.round(task.answer.km).toLocaleString('ru-RU')} км</b>. {STARS(task.answer.stars)}
+                                    <b>{tr(task.target.name)}</b> — {tr('вы промахнулись на {km} км', { km: Math.round(task.answer.km).toLocaleString('ru-RU') })}. {STARS(task.answer.stars, tr)}
                                 </p>
-                                <p className="geo-muted geo-info">{task.target.info}</p>
+                                <p className="geo-muted geo-info">{tr(task.target.info)}</p>
                             </>
                         )}
                     </div>
                 ) : city ? (
                     <div className="panel geo-card" key={city.id}>
-                        <h2>{city.name}</h2>
-                        <div className="geo-coords small">{latText(city.lat)}<br />{lonText(city.lon)}</div>
-                        <p className="geo-muted">{city.info}</p>
+                        <h2>{tr(city.name)}</h2>
+                        <div className="geo-coords small">{g(latText(city.lat))}<br />{g(lonText(city.lon))}</div>
+                        <p className="geo-muted">{tr(city.info)}</p>
                     </div>
                 ) : (
                     <div className="panel geo-card">
-                        <h2>Координаты</h2>
+                        <h2>{tr('Координаты')}</h2>
                         <p className="geo-muted">
-                            <b>Широта</b> — расстояние от экватора в градусах (от 0° до 90° на север или на юг).
-                            <br /><b>Долгота</b> — расстояние от нулевого меридиана (от 0° до 180° на восток или на запад).
+                            <b>{tr('Широта')}</b> — {tr('расстояние от экватора в градусах (от 0° до 90° на север или на юг).')}
+                            <br /><b>{tr('Долгота')}</b> — {tr('расстояние от нулевого меридиана (от 0° до 180° на восток или на запад).')}
                         </p>
-                        <p className="geo-muted geo-extra">Наведите курсор или ладонь на глобус — внизу появятся координаты.</p>
+                        <p className="geo-muted geo-extra">{tr('Наведите курсор или ладонь на глобус — внизу появятся координаты.')}</p>
                     </div>
                 )}
             </aside>
 
             <div className="geo-hud empty" ref={el => { hud.current.el = el; }} />
 
-            <nav className="lab-bottom geo-bar" aria-label="Действия">
-                <button className="btn btn-icon geo-zoom" onClick={() => { zoom.current = Math.min(1.5, zoom.current * 1.18); }} aria-label="Отдалить">−</button>
-                <button className="btn btn-icon geo-zoom" onClick={() => { zoom.current = Math.max(0.55, zoom.current * 0.85); }} aria-label="Приблизить">+</button>
-                {!task && <button className="btn btn-primary" onClick={newTask}><Target /> Найди точку</button>}
+            <nav className="lab-bottom geo-bar" aria-label={tr('Действия')}>
+                <button className="btn btn-icon geo-zoom" onClick={() => { zoom.current = Math.min(1.5, zoom.current * 1.18); }} aria-label={tr('Отдалить')}>−</button>
+                <button className="btn btn-icon geo-zoom" onClick={() => { zoom.current = Math.max(0.55, zoom.current * 0.85); }} aria-label={tr('Приблизить')}>+</button>
+                {!task && <button className="btn btn-primary" onClick={newTask}><Target /> {tr('Найди точку')}</button>}
                 {task && !task.answer && task.hints < 2 && (
                     <button className="btn" onClick={() => setTask(t => ({ ...t, hints: t.hints + 1 }))}>
-                        Подсказка: {task.hints === 0 ? 'параллель' : 'меридиан'}
+                        {tr(task.hints === 0 ? 'Подсказка: параллель' : 'Подсказка: меридиан')}
                     </button>
                 )}
-                {task?.answer && <button className="btn btn-primary" onClick={newTask}>Следующая точка <ArrowRight /></button>}
-                {task && <button className="btn btn-ghost" onClick={endTask}>Завершить</button>}
+                {task?.answer && <button className="btn btn-primary" onClick={newTask}>{tr('Следующая точка')} <ArrowRight /></button>}
+                {task && <button className="btn btn-ghost" onClick={endTask}>{tr('Завершить')}</button>}
             </nav>
         </>
     );

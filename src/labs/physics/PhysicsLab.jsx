@@ -2,7 +2,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Feather, Hand, Repeat, RotateCcw, Satellite, SlidersHorizontal, Snail, Wind } from 'lucide-react';
 import { LabShell } from '../../ui/LabShell';
-import { useTr } from '../../i18n/lang';
+import { useSay, useTr } from '../../i18n/lang';
 import { PhysicsStage } from './PhysicsScene';
 import { PRESETS, OBJECTS, BODY_INDEX, GALILEO_HEIGHT, EARTH_G } from './data';
 import { resetWorld, setParams, selectBody, startGalileo } from './engine';
@@ -23,20 +23,22 @@ function fmt(x, d = 2) {
     return v.toFixed(d).replace('.', ',');
 }
 
+// [text, vars] for useSay()
 function ratioText(g) {
-    if (g < 0.05) return 'g = 0: тела не падают — невесомость.';
+    if (g < 0.05) return ['g = 0: тела не падают — невесомость.'];
     const r = g / EARTH_G;
-    if (Math.abs(r - 1) < 0.03) return 'Почти как на Земле.';
+    if (Math.abs(r - 1) < 0.03) return ['Почти как на Земле.'];
     return r > 1
-        ? `Это в ${fmt(r, 1)} раза больше, чем на Земле: тела падают быстрее, брошенный мяч летит ниже и ближе.`
-        : `Это в ${fmt(1 / r, 1)} раза меньше, чем на Земле: тела падают медленнее, брошенный мяч летит выше и дальше.`;
+        ? ['Это в {k} раза больше, чем на Земле: тела падают быстрее, брошенный мяч летит ниже и ближе.', { k: fmt(r, 1) }]
+        : ['Это в {k} раза меньше, чем на Земле: тела падают медленнее, брошенный мяч летит выше и дальше.', { k: fmt(1 / r, 1) }];
 }
 
 function GravityPanel({ presetId, g, drag, onPreset, onG, onDrag }) {
     const fill = `${(g / G_MAX) * 100}%`;
+    const tr = useTr();
     return (
         <div className="panel">
-            <div className="panel-title">Сила тяжести</div>
+            <div className="panel-title">{tr('Сила тяжести')}</div>
             <div className="phys-presets">
                 {PRESETS.map((p) => (
                     <button
@@ -45,14 +47,14 @@ function GravityPanel({ presetId, g, drag, onPreset, onG, onDrag }) {
                         onClick={() => onPreset(p)}
                     >
                         <span className="phys-preset-icon"><PresetIcon preset={p} /></span>
-                        <span className="phys-preset-name">{p.name}</span>
+                        <span className="phys-preset-name">{tr(p.name)}</span>
                         <span className="phys-preset-g">{fmt(p.g, 1)} м/с²</span>
                     </button>
                 ))}
             </div>
             <label className="phys-g-row">
                 <span className="phys-g-head">
-                    <span className="phys-g-label">Ускорение</span>
+                    <span className="phys-g-label">{tr('Ускорение')}</span>
                     <span className="phys-g-value">g = {fmt(g, 1)} <small>м/с²</small></span>
                 </span>
                 <input
@@ -64,7 +66,7 @@ function GravityPanel({ presetId, g, drag, onPreset, onG, onDrag }) {
                 />
             </label>
             <button className={`btn phys-toggle${drag ? ' on' : ''}`} aria-pressed={drag} onClick={onDrag}>
-                <span><Wind className="ico" aria-hidden="true" /> Сопротивление воздуха</span>
+                <span><Wind className="ico" aria-hidden="true" /> {tr('Сопротивление воздуха')}</span>
                 <span className="phys-switch" aria-hidden="true"><span /></span>
             </button>
         </div>
@@ -72,18 +74,21 @@ function GravityPanel({ presetId, g, drag, onPreset, onG, onDrag }) {
 }
 
 function InfoPanel({ preset, g }) {
+    const tr = useTr();
+    const say = useSay();
     return (
         <div className="panel phys-info">
-            <h3><PresetIcon preset={preset} /> {preset ? preset.name : 'Своё значение g'}</h3>
-            <p>{preset ? preset.text : ratioText(g)}</p>
+            <h3><PresetIcon preset={preset} /> {tr(preset ? preset.name : 'Своё значение g')}</h3>
+            <p>{preset ? tr(preset.text) : say(ratioText(g))}</p>
         </div>
     );
 }
 
 function Metric({ label, value, unit }) {
+    const tr = useTr();
     return (
         <div className="phys-metric">
-            <span className="phys-metric-label">{label}</span>
+            <span className="phys-metric-label">{tr(label)}</span>
             <span className="phys-metric-value">{value}<small> {unit}</small></span>
         </div>
     );
@@ -93,11 +98,12 @@ function MeasureBar({ readout, selected }) {
     const def = OBJECTS[selected];
     const sel = readout?.sel;
     const shot = readout?.shot;
+    const tr = useTr();
     return (
         <div className="panel phys-measure">
             <div className="phys-measure-row">
                 <div className="phys-object">
-                    <span className="phys-object-name">{def.name}</span>
+                    <span className="phys-object-name">{tr(def.name)}</span>
                     <span className="chip">m = {def.massLabel}</span>
                 </div>
                 <Metric label="Скорость" value={fmt(sel?.v ?? 0, 1)} unit="м/с" />
@@ -105,21 +111,21 @@ function MeasureBar({ readout, selected }) {
             </div>
             <div className="phys-shot">
                 <div className="phys-shot-title">
-                    {shot ? `Последний бросок: ${OBJECTS[shot.body].name.toLowerCase()}` : 'Бросьте предмет — появятся данные полёта'}
+                    {shot ? tr('Последний бросок: {name}', { name: tr(OBJECTS[shot.body].name).toLowerCase() }) : tr('Бросьте предмет — появятся данные полёта')}
                 </div>
                 {shot && (
                     <div className="phys-shot-grid">
-                        <div><span>Время</span><b>{fmt(shot.flight)} с{shot.active ? '…' : ''}</b></div>
-                        <div><span>Высота</span><b>{fmt(shot.maxH)} м</b></div>
-                        <div><span>Дальность</span><b>{fmt(shot.range)} м</b></div>
+                        <div><span>{tr('Время')}</span><b>{fmt(shot.flight)} с{shot.active ? '…' : ''}</b></div>
+                        <div><span>{tr('Высота')}</span><b>{fmt(shot.maxH)} м</b></div>
+                        <div><span>{tr('Дальность')}</span><b>{fmt(shot.range)} м</b></div>
                     </div>
                 )}
             </div>
             <div className="phys-legend">
                 <span><i className="phys-dot" /> 0,1 с</span>
-                <span><i className="phys-arrow" /> скорость</span>
-                <span><Hand className="ico" aria-hidden="true" /> Возьмите предмет рукой или мышью — и бросьте</span>
-                <span>Размеры предметов увеличены; массы и воздух — настоящие</span>
+                <span><i className="phys-arrow" /> {tr('скорость')}</span>
+                <span><Hand className="ico" aria-hidden="true" /> {tr('Возьмите предмет рукой или мышью — и бросьте')}</span>
+                <span>{tr('Размеры предметов увеличены; массы и воздух — настоящие')}</span>
             </div>
         </div>
     );
@@ -128,11 +134,12 @@ function MeasureBar({ readout, selected }) {
 function TimeBar({ label, t, max, color, falling }) {
     const done = t >= 0;
     const w = done && max > 0 ? Math.max(4, (t / max) * 100) : 0;
+    const tr = useTr();
     return (
         <div className="phys-bar">
             <div className="phys-bar-head">
-                <span>{label}</span>
-                <b>{done ? `${fmt(t)} с` : falling ? 'падает…' : 'не упало'}</b>
+                <span>{tr(label)}</span>
+                <b>{done ? `${fmt(t)} с` : tr(falling ? 'падает…' : 'не упало')}</b>
             </div>
             <div className="phys-bar-track"><div style={{ width: `${w}%`, background: color }} /></div>
         </div>
@@ -156,19 +163,20 @@ function galileoSummary(gal, g, rho, drag) {
 
 function GalileoPanel({ gal, g, rho, drag, onStart, onRepeat }) {
     const { done, canToggleAir } = galileoSummary(gal, g, rho, drag);
+    const tr = useTr();
     return (
         <div className="panel">
-            <div className="panel-title">Опыт Галилея</div>
-            <p className="phys-text">Перо и шар отпускают одновременно с высоты {GALILEO_HEIGHT} м.</p>
+            <div className="panel-title">{tr('Опыт Галилея')}</div>
+            <p className="phys-text">{tr('Перо и шар отпускают одновременно с высоты {h} м.', { h: GALILEO_HEIGHT })}</p>
             <button className="btn btn-primary phys-big" onClick={onStart} disabled={gal?.phase === 'hold'}>
-                <Feather /> Перо и шар
+                <Feather /> {tr('Перо и шар')}
             </button>
             <p className="phys-note">
-                Сейчас: {!canToggleAir ? 'воздуха нет' : drag ? 'в воздухе' : 'без воздуха (как в вакууме)'}
+                {tr('Сейчас:')} {tr(!canToggleAir ? 'воздуха нет' : drag ? 'в воздухе' : 'без воздуха (как в вакууме)')}
             </p>
             {done && canToggleAir && gal.g > 0.01 && (
                 <button className="btn phys-wide" onClick={onRepeat}>
-                    <Repeat /> {gal.air ? 'Повторить без воздуха' : 'Повторить в воздухе'}
+                    <Repeat /> {tr(gal.air ? 'Повторить без воздуха' : 'Повторить в воздухе')}
                 </button>
             )}
         </div>
@@ -178,18 +186,19 @@ function GalileoPanel({ gal, g, rho, drag, onStart, onRepeat }) {
 // The result of the experiment is shown on the "board" at the bottom, where the whole class can see it
 function GalileoResult({ gal, g, rho, drag, onClose }) {
     const { theory, falling, max, conclusion } = galileoSummary(gal, g, rho, drag);
+    const tr = useTr();
     return (
         <div className="panel phys-result">
             <div className="phys-info-head">
-                <h3><Feather className="ico" aria-hidden="true" /> Опыт Галилея: что упадёт первым?</h3>
-                <button className="btn btn-small" onClick={onClose}>Скрыть</button>
+                <h3><Feather className="ico" aria-hidden="true" /> {tr('Опыт Галилея: что упадёт первым?')}</h3>
+                <button className="btn btn-small" onClick={onClose}>{tr('Скрыть')}</button>
             </div>
             <div className="phys-bars">
                 <TimeBar label="Шар (7 кг)" t={gal.tBall} max={max} color="var(--phys)" falling={falling} />
                 <TimeBar label="Перо (0,5 г)" t={gal.tFeather} max={max} color="#7dd3fc" falling={falling} />
             </div>
-            {theory && <p className="phys-foot">Расчёт без воздуха: t = √(2h/g) = {fmt(theory)} с</p>}
-            {conclusion && <p className="phys-conclusion">{conclusion}</p>}
+            {theory && <p className="phys-foot">{tr('Расчёт без воздуха')}: t = √(2h/g) = {fmt(theory)} с</p>}
+            {conclusion && <p className="phys-conclusion">{tr(conclusion)}</p>}
         </div>
     );
 }

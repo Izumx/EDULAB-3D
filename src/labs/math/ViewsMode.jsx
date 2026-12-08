@@ -2,6 +2,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Dices, PartyPopper, Target } from 'lucide-react';
 import { LabCanvas } from '../../ui/three';
+import { useTr } from '../../i18n/lang';
 import VoxelScene from './VoxelScene';
 import { HeightGrid, ViewTriple } from './ViewsPanels';
 import { MAX_H, allMatch, compareViews, cubeCount, emptyFigure, idx, randomFigure } from './voxels';
@@ -10,6 +11,7 @@ import { mulberry } from './geom';
 const CAMERA = { position: [0, 4, 11.5], fov: 45, near: 0.1, far: 100 };
 
 export default function ViewsMode() {
+    const tr = useTr();
     const [heights, setHeights] = useState(emptyFigure);
     const [remove, setRemove] = useState(false);
     const [task, setTask] = useState(null); // { target, hint, done }
@@ -30,7 +32,7 @@ export default function ViewsMode() {
             const identical = next.every((v, i) => v === task.target[i]);
             setTask(t => ({ ...t, done: true }));
             setSolved(n => n + 1);
-            setToast({ ok: true, text: identical ? 'Верно! Все три вида совпали.' : 'Верно! Все три вида совпали. У этих видов бывает несколько разных фигур — вы нашли одну из них.' });
+            setToast({ ok: true, text: identical ? 'Верно! Все три вида совпали.' : 'Верно! Все три вида совпали. У этих видов бывает несколько разных фигур — вы нашли одну из них.' }); // translated when shown
         }
     };
 
@@ -69,11 +71,11 @@ export default function ViewsMode() {
 
             <aside className="lab-left math-left">
                 <div className="panel math-list-panel">
-                    <div className="panel-title">Основание 4 × 4 · высота башен</div>
+                    <div className="panel-title">{tr('Основание 4 × 4 · высота башен')}</div>
                     <HeightGrid heights={heights} onCell={cell} remove={remove} />
                     <div className="views-mode">
-                        <button className={`btn${!remove ? ' active' : ''}`} onClick={() => setRemove(false)}>Добавлять</button>
-                        <button className={`btn${remove ? ' active' : ''}`} onClick={() => setRemove(true)}>Убирать</button>
+                        <button className={`btn${!remove ? ' active' : ''}`} onClick={() => setRemove(false)}>{tr('Добавлять')}</button>
+                        <button className={`btn${remove ? ' active' : ''}`} onClick={() => setRemove(true)}>{tr('Убирать')}</button>
                     </div>
                 </div>
             </aside>
@@ -81,35 +83,34 @@ export default function ViewsMode() {
             <aside className="lab-right math-right">
                 {task ? (
                     <div className="panel math-card views-card">
-                        <div className="panel-title"><Target className="ico" aria-hidden="true" />Постройте фигуру · решено {solved}</div>
-                        <div className="views-sub">Дано: три вида</div>
+                        <div className="panel-title"><Target className="ico" aria-hidden="true" />{tr('Постройте фигуру · решено {n}', { n: solved })}</div>
+                        <div className="views-sub">{tr('Дано: три вида')}</div>
                         <ViewTriple heights={task.target} compact />
-                        <div className="views-sub">Ваша фигура</div>
+                        <div className="views-sub">{tr('Ваша фигура')}</div>
                         <ViewTriple heights={heights} match={match} compact />
-                        {task.hint && <p className="views-hint">В фигуре <b>{cubeCount(task.target)}</b> кубиков, самая высокая башня — <b>{tallest}</b>.</p>}
+                        {task.hint && <p className="views-hint">{tr('В фигуре {n} кубиков, самая высокая башня — {h}.', { n: cubeCount(task.target), h: tallest })}</p>}
                     </div>
                 ) : (
                     <div className="panel math-card views-card">
-                        <h2>Три вида фигуры</h2>
+                        <h2>{tr('Три вида фигуры')}</h2>
                         <ViewTriple heights={heights} showHeights />
                         <p className="math-note">
-                            Ставьте кубики — виды меняются сразу. Число на виде сверху — высота башни. Сначала угадайте, как изменится вид слева,
-                            потом добавьте кубик. А ещё попробуйте «Задание»: соберите фигуру по её видам.
+                            {tr('Ставьте кубики — виды меняются сразу. Число на виде сверху — высота башни. Сначала угадайте, как изменится вид слева, потом добавьте кубик. А ещё попробуйте «Задание»: соберите фигуру по её видам.')}
                         </p>
                     </div>
                 )}
             </aside>
 
-            {toast && <div className={`lab-toast views-toast${toast.ok ? ' ok' : ''}`} role="status">{toast.ok && <PartyPopper aria-hidden="true" />}{toast.text}</div>}
+            {toast && <div className={`lab-toast views-toast${toast.ok ? ' ok' : ''}`} role="status">{toast.ok && <PartyPopper aria-hidden="true" />}{tr(toast.text)}</div>}
 
-            <nav className="lab-bottom math-bar" aria-label="Действия">
-                <button className="btn btn-icon math-zoom" onClick={() => { zoom.current = Math.min(1.7, zoom.current * 1.18); }} aria-label="Отдалить">−</button>
-                <button className="btn btn-icon math-zoom" onClick={() => { zoom.current = Math.max(0.55, zoom.current * 0.85); }} aria-label="Приблизить">+</button>
-                <button className="btn" onClick={clear} disabled={cubeCount(heights) === 0}>Очистить</button>
-                {!task && <button className="btn" onClick={randomOne}><Dices /> Случайная фигура</button>}
-                <button className={`btn${task ? '' : ' btn-primary'}`} onClick={newTask}><Target />{task ? 'Новое задание' : 'Задание'}</button>
-                {task && !task.hint && <button className="btn" onClick={() => setTask(t => ({ ...t, hint: true }))}>Подсказка</button>}
-                {task && <button className="btn btn-ghost" onClick={() => { setTask(null); setToast(null); }}>Завершить</button>}
+            <nav className="lab-bottom math-bar" aria-label={tr('Действия')}>
+                <button className="btn btn-icon math-zoom" onClick={() => { zoom.current = Math.min(1.7, zoom.current * 1.18); }} aria-label={tr('Отдалить')}>−</button>
+                <button className="btn btn-icon math-zoom" onClick={() => { zoom.current = Math.max(0.55, zoom.current * 0.85); }} aria-label={tr('Приблизить')}>+</button>
+                <button className="btn" onClick={clear} disabled={cubeCount(heights) === 0}>{tr('Очистить')}</button>
+                {!task && <button className="btn" onClick={randomOne}><Dices /> {tr('Случайная фигура')}</button>}
+                <button className={`btn${task ? '' : ' btn-primary'}`} onClick={newTask}><Target />{tr(task ? 'Новое задание' : 'Задание')}</button>
+                {task && !task.hint && <button className="btn" onClick={() => setTask(t => ({ ...t, hint: true }))}>{tr('Подсказка')}</button>}
+                {task && <button className="btn btn-ghost" onClick={() => { setTask(null); setToast(null); }}>{tr('Завершить')}</button>}
             </nav>
         </>
     );

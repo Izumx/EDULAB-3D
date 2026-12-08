@@ -177,12 +177,13 @@ const BALL = 0.3 / SUN_DIAMETER; // metres per km
 function fmt(n, digits) {
     return n.toLocaleString('ru-RU', { maximumFractionDigits: digits, minimumFractionDigits: 0 });
 }
+// [text, vars] for useSay(): "Ø 2,7 мм, в 32 м от «Солнца»"
 export function ballScale(b) {
     const mm = b.diameter * BALL * 1000;
     const size = mm < 10 ? `${fmt(mm, 1)} мм` : `${fmt(mm / 10, 1)} см`;
-    if (b.kind === 'moon') return `Ø ${size}, в ${fmt(b.distKm * BALL * 100, 0)} см от «Земли»`;
+    if (b.kind === 'moon') return ['Ø {size}, в {d} см от «Земли»', { size, d: fmt(b.distKm * BALL * 100, 0) }];
     const m = b.aMkm * 1e6 * BALL;
-    return `Ø ${size}, в ${fmt(m, m < 20 ? 1 : 0)} м от «Солнца»`;
+    return ['Ø {size}, в {d} м от «Солнца»', { size, d: fmt(m, m < 20 ? 1 : 0) }];
 }
 
 export function formatKm(n) {

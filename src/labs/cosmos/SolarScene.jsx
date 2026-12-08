@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { hand, onHand } from '../../hand/handStore';
 import { BODIES, BODY_BY_ID, J2000_MS, lerpScale } from './bodies';
 import { getTexture, getGlowTexture, getHaloTexture } from './textures';
+import { getLang, useTr } from '../../i18n/lang';
 
 const ACCENT = '#a78bfa';
 const DEG = Math.PI / 180;
@@ -152,6 +153,7 @@ function Atmosphere({ color, intensity, scale = 1.06 }) {
 }
 
 function Body({ body, selected, hovered, selectable, onSelect, onHover, register, children }) {
+    const tr = useTr();
     const isSun = body.kind === 'star';
     const map = getTexture(body.texture);
     const target = selectable && !selected
@@ -184,7 +186,7 @@ function Body({ body, selected, hovered, selectable, onSelect, onHover, register
                 <group position={[0, body.ring ? 1.15 : 1.25, 0]}>
                     <Html pointerEvents="none" zIndexRange={[5, 0]}>
                         <div ref={el => register(body.id, 'label', el)} className="cosmos-tag" style={{ opacity: 0 }}>
-                            <span className="cosmos-tag-name" style={{ '--tag-color': body.color }}>{body.name}</span>
+                            <span className="cosmos-tag-name" style={{ '--tag-color': body.color }}>{tr(body.name)}</span>
                             <span className="cosmos-tag-stem" />
                         </div>
                     </Html>
@@ -483,7 +485,7 @@ export default function SolarScene({ selectedId, flyKey, speedDays, realScale, o
         if (s.hudT <= 0 && hud.current?.date) {
             s.hudT = 0.1;
             hud.current.date.textContent = new Date(J2000_MS + s.days * 864e5)
-                .toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
+                .toLocaleDateString(getLang() === 'kk' ? 'kk-KZ' : 'ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
         }
     });
 

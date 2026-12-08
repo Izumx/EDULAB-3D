@@ -160,10 +160,12 @@ export function buildPolyhedron(solid, p) {
     return { verts, faces: faces0, root, stats, net };
 }
 
-// Human-readable face shape: "6 квадратов", "8 треугольников"
-export function describeFaces(verts, faces) {
+// Human-readable face shape: "6 квадратов", "8 треугольников" (kk: "8 үшбұрыш" — no plural after a number)
+const NAMES_KK = { 3: 'үшбұрыш', 4: 'төртбұрыш', 5: 'бесбұрыш' };
+export function describeFaces(verts, faces, kk = false) {
     const by = {};
     for (const f of faces) by[f.length] = (by[f.length] || 0) + 1;
+    if (kk) return Object.entries(by).map(([k, n]) => `${n} ${NAMES_KK[k] ?? NAMES_KK[4]}`).join(' және ');
     const names = { 3: ['треугольник', 'треугольника', 'треугольников'], 4: ['четырёхугольник', 'четырёхугольника', 'четырёхугольников'], 5: ['пятиугольник', 'пятиугольника', 'пятиугольников'] };
     const plural = (n, [one, few, many]) => (n % 10 === 1 && n % 100 !== 11 ? one : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? few : many);
     return Object.entries(by).map(([k, n]) => `${n} ${plural(n, names[k] ?? names[4])}`).join(' и ');

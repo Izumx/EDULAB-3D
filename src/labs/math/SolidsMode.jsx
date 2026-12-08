@@ -1,6 +1,7 @@
 // «Тела» mode: pick a solid, change its size, read the formulas, unfold polyhedra into nets.
 import React, { useCallback, useMemo, useRef, useState } from 'react';
 import { LabCanvas } from '../../ui/three';
+import { useTr } from '../../i18n/lang';
 import SolidScene from './SolidScene';
 import { SolidBar, SolidCard, SolidList } from './SolidsPanels';
 import { SOLID_BY_ID, buildPolyhedron, defaults } from './solids';
@@ -8,6 +9,7 @@ import { SOLID_BY_ID, buildPolyhedron, defaults } from './solids';
 const CAMERA = { position: [0, 5, 10], fov: 45, near: 0.1, far: 200 };
 
 export default function SolidsMode() {
+    const tr = useTr();
     const [id, setId] = useState('cube');
     const solid = SOLID_BY_ID[id];
     const [params, setParams] = useState(() => defaults(solid));
@@ -45,7 +47,7 @@ export default function SolidsMode() {
                 <SolidCard solid={solid} params={params} poly={poly} />
             </aside>
 
-            <nav className="lab-bottom math-bar" aria-label="Развёртка">
+            <nav className="lab-bottom math-bar" aria-label={tr('Развёртка')}>
                 <SolidBar poly={poly} fold={fold} onFold={f => setGoto({ f })} onScrub={f => setGoto({ f, scrub: true })}
                     edges={edges} onEdges={() => setEdges(v => !v)} numbers={numbers} onNumbers={() => setNumbers(v => !v)}
                     onZoom={k => { zoom.current = Math.max(0.5, Math.min(1.8, zoom.current * k)); }} />

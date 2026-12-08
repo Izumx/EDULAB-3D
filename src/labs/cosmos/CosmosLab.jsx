@@ -54,7 +54,7 @@ export default function CosmosLab({ onBack }) {
     const speed = SPEEDS[speedIdx];
 
     const scaleToggle = (
-        <div className="cosmos-seg" role="group" aria-label="Масштаб">
+        <div className="cosmos-seg" role="group" aria-label={tr('Масштаб')}>
             <button className={`btn${mode === 'visual' ? ' active' : ''}`} onClick={() => setMode('visual')}>{tr('Наглядный масштаб')}</button>
             <button className={`btn${mode === 'real' ? ' active' : ''}`} onClick={() => setMode('real')}>{tr('Реальный масштаб')}</button>
             <button className={`btn${mode === 'moon' ? ' active' : ''}`} onClick={() => setMode('moon')}>{tr('Фазы Луны')}</button>
@@ -73,40 +73,40 @@ export default function CosmosLab({ onBack }) {
 
             <aside className="lab-left cosmos-left">
                 <div className="panel">
-                    <div className="panel-title">Лунный месяц</div>
+                    <div className="panel-title">{tr('Лунный месяц')}</div>
                     <button className="btn btn-primary moon-play" onClick={() => setMoonPlaying(p => !p)}>
-                        {moonPlaying ? <><Pause /> Пауза</> : <><Play /> Запустить</>}
+                        {moonPlaying ? <><Pause /> {tr('Пауза')}</> : <><Play /> {tr('Запустить')}</>}
                     </button>
                     <label className="moon-day">
-                        <span className="muted">День месяца</span>
-                        <b>{formatDay(moonDay)} <small>из {formatDay(SYNODIC)}</small></b>
+                        <span className="muted">{tr('День месяца')}</span>
+                        <b>{formatDay(moonDay)} <small>{tr('из {n}', { n: formatDay(SYNODIC) })}</small></b>
                         <input className="moon-range" type="range" min="0" max={SYNODIC - 0.01} step="0.05" value={moonDay}
                             style={{ '--fill': `${(moonDay / SYNODIC) * 100}%` }}
                             onChange={e => { setMoonPlaying(false); setMoonGoto({ day: parseFloat(e.target.value) }); }} />
                     </label>
                     <div className="moon-lit">
-                        <span className="muted">Освещено диска</span>
+                        <span className="muted">{tr('Освещено диска')}</span>
                         <b>{Math.round(litFraction(angleOfDay(moonDay)) * 100)} %</b>
                     </div>
-                    <p className="cosmos-note">Вид сверху, со стороны Северного полюса. Размеры и расстояния не в масштабе.</p>
+                    <p className="cosmos-note">{tr('Вид сверху, со стороны Северного полюса. Размеры и расстояния не в масштабе.')}</p>
                 </div>
             </aside>
 
             <aside className="lab-right cosmos-right">
                 <div className="panel cosmos-card moon-card" key={moonPhase}>
-                    <h2>{MOON_PHASES[moonPhase].name}</h2>
-                    <div className="moon-view-title">Так Луна видна с Земли</div>
+                    <h2>{tr(MOON_PHASES[moonPhase].name)}</h2>
+                    <div className="moon-view-title">{tr('Так Луна видна с Земли')}</div>
                     <MoonView moonRef={moonRef} />
-                    <p className="moon-text">{MOON_PHASES[moonPhase].text}</p>
-                    <p className="cosmos-fact"><Lightbulb className="ico" aria-hidden="true" /> {MOON_FACTS[moonPhase % MOON_FACTS.length]}</p>
+                    <p className="moon-text">{tr(MOON_PHASES[moonPhase].text)}</p>
+                    <p className="cosmos-fact"><Lightbulb className="ico" aria-hidden="true" /> {tr(MOON_FACTS[moonPhase % MOON_FACTS.length])}</p>
                 </div>
             </aside>
 
-            <nav className="lab-bottom cosmos-bar" aria-label="Фазы Луны">
+            <nav className="lab-bottom cosmos-bar" aria-label={tr('Фазы Луны')}>
                 {MOON_PHASES.map((p, i) => (
                     <button key={p.name} className={`cosmos-planet moon-phase-btn${moonPhase === i ? ' active' : ''}`} onClick={() => gotoMoonPhase(i)}>
                         <MoonIcon index={i} size={44} />
-                        <span className="cosmos-planet-name">{p.short}</span>
+                        <span className="cosmos-planet-name">{tr(p.short)}</span>
                     </button>
                 ))}
             </nav>
@@ -120,31 +120,31 @@ export default function CosmosLab({ onBack }) {
 
             <aside className="lab-left cosmos-left">
                 <div className="panel">
-                    <div className="panel-title">Движение планет</div>
+                    <div className="panel-title">{tr('Движение планет')}</div>
                     <div className="cosmos-speed">
                         {SPEEDS.map((s, i) => (
                             <button key={s.id} className={`btn${i === speedIdx ? ' active' : ''}`} onClick={() => setSpeedIdx(i)}
-                                aria-label={s.id === 'pause' ? 'Пауза' : `Скорость ${s.label}`}>
+                                aria-label={s.id === 'pause' ? tr('Пауза') : tr('Скорость {x}', { x: s.label })}>
                                 {s.id === 'pause' ? <Pause /> : s.label}
                             </button>
                         ))}
                     </div>
                     <div className="cosmos-speed-info">
-                        {speed.days ? `1 секунда = ${speed.days} земных суток` : 'Движение остановлено'}
+                        {speed.days ? tr('1 секунда = {n} земных суток', { n: speed.days }) : tr('Движение остановлено')}
                     </div>
                     <div className="cosmos-date">
-                        <span className="muted">Дата:</span> <span ref={el => { hud.current.date = el; }} />
+                        <span className="muted">{tr('Дата:')}</span> <span ref={el => { hud.current.date = el; }} />
                     </div>
                 </div>
                 <div className="panel">
-                    <div className="panel-title">Камера</div>
+                    <div className="panel-title">{tr('Камера')}</div>
                     <div className="cosmos-cam">
-                        <button className="btn btn-icon cosmos-zoom" onClick={() => zoom(-1)} aria-label="Отдалить">−</button>
-                        <button className={`btn${!selectedId ? ' active' : ''}`} onClick={() => select(null)}>Обзор</button>
-                        <button className="btn btn-icon cosmos-zoom" onClick={() => zoom(1)} aria-label="Приблизить">+</button>
+                        <button className="btn btn-icon cosmos-zoom" onClick={() => zoom(-1)} aria-label={tr('Отдалить')}>−</button>
+                        <button className={`btn${!selectedId ? ' active' : ''}`} onClick={() => select(null)}>{tr('Обзор')}</button>
+                        <button className="btn btn-icon cosmos-zoom" onClick={() => zoom(1)} aria-label={tr('Приблизить')}>+</button>
                     </div>
                 </div>
-                <div className="cosmos-credit">Текстуры: Solar System Scope, CC BY 4.0</div>
+                <div className="cosmos-credit">{tr('Текстуры')}: Solar System Scope, CC BY 4.0</div>
             </aside>
 
             <aside className="lab-right cosmos-right">
@@ -153,12 +153,12 @@ export default function CosmosLab({ onBack }) {
                     : realScale ? <RealScaleCard /> : <IntroCard handPresent={present} />}
             </aside>
 
-            <nav className="lab-bottom cosmos-bar" aria-label="Планеты">
+            <nav className="lab-bottom cosmos-bar" aria-label={tr('Планеты')}>
                 {BAR_BODIES.map(b => (
                     <button key={b.id} className={`cosmos-planet${selectedId === b.id ? ' active' : ''}`}
                         onClick={() => select(b.id)} style={{ '--body-color': b.color }}>
                         <span className="cosmos-planet-ball" style={{ backgroundImage: `url(${textureUrl(b.texture)})` }} />
-                        <span className="cosmos-planet-name">{b.name}</span>
+                        <span className="cosmos-planet-name">{tr(b.name)}</span>
                     </button>
                 ))}
             </nav>

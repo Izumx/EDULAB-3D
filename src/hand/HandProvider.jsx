@@ -8,7 +8,7 @@ import { LoaderCircle, TriangleAlert } from 'lucide-react';
 import { hand, onHand, useHandStatus, emitHand } from './handStore';
 import { startTracker, stopTracker, getVideoStream } from './tracker';
 import { useHandSettings, getHandSettings } from './settings';
-import { useTr } from '../i18n/lang';
+import { getLang, trFor, useTr } from '../i18n/lang';
 import './hand.css';
 
 const CLICKABLE = 'button:not(:disabled), a[href], [role="button"], [data-hand-click], input[type="range"]';
@@ -106,7 +106,7 @@ function HandCursor() {
             const t = findTarget(hand.x, hand.y);
             if ((t?.key ?? null) !== (hovered?.key ?? null)) setHovered(t);
             cursor.classList.toggle('over-target', !!t);
-            labelRef.current.textContent = t?.label || '';
+            labelRef.current.textContent = t?.label ? trFor(getLang(), t.label) : '';
 
             const { dwellMs } = getHandSettings();
             const canDwell = t && dwellMs > 0 && !lockedAt && !hand.grabbing

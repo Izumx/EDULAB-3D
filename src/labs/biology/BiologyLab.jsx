@@ -40,43 +40,45 @@ function listFor(view) {
 }
 
 function PartList({ view, selected, onSelect }) {
+    const tr = useTr();
     const { ids, data, title } = listFor(view);
     const only = view === 'plant' ? ONLY_PLANT : view === 'animal' ? ONLY_ANIMAL : EMPTY;
     return (
         <div className="panel bio-list-panel">
-            <div className="panel-title">{title}</div>
+            <div className="panel-title">{tr(title)}</div>
             <div className="bio-list">
                 {ids.map(id => (
                     <button key={id} className={`btn bio-item${selected === id ? ' active' : ''}${only.has(id) ? ' only' : ''}`} onClick={() => onSelect(id)}
                         style={{ '--dot': data[id].color }} aria-pressed={selected === id}>
                         <span className="bio-dot" aria-hidden="true" />
-                        <span className="bio-item-name">{data[id].name.replace(/ \(.\)$/, '')}</span>
+                        <span className="bio-item-name">{tr(data[id].name).replace(/ \(.\)$/, '')}</span>
                     </button>
                 ))}
             </div>
             {only.size > 0 && (
-                <div className="bio-legend"><span className="bio-legend-box" /> пунктир — {view === 'plant' ? 'есть только у растений' : 'есть только у животных'}</div>
+                <div className="bio-legend"><span className="bio-legend-box" /> {tr(view === 'plant' ? 'пунктир — есть только у растений' : 'пунктир — есть только у животных')}</div>
             )}
         </div>
     );
 }
 
 function PartCard({ part, onClose }) {
+    const tr = useTr();
     return (
         <div className="panel bio-card" key={part.name}>
             <div className="bio-card-head">
                 <span className="bio-card-dot" style={{ background: part.color, boxShadow: `0 0 14px ${part.color}` }} />
                 <div>
-                    <h2>{part.name}</h2>
-                    <div className="bio-card-kind">{part.kind}</div>
+                    <h2>{tr(part.name)}</h2>
+                    <div className="bio-card-kind">{tr(part.kind)}</div>
                 </div>
-                <button className="btn btn-icon bio-card-close" onClick={onClose} aria-label="Закрыть"><X /></button>
+                <button className="btn btn-icon bio-card-close" onClick={onClose} aria-label={tr('Закрыть')}><X /></button>
             </div>
-            <div className="bio-card-label">Функция</div>
-            <p>{part.func}</p>
+            <div className="bio-card-label">{tr('Функция')}</div>
+            <p>{tr(part.func)}</p>
             <div className="bio-fact">
-                <div className="bio-card-label">Интересный факт</div>
-                <p>{part.fact}</p>
+                <div className="bio-card-label">{tr('Интересный факт')}</div>
+                <p>{tr(part.fact)}</p>
             </div>
         </div>
     );
@@ -85,19 +87,20 @@ function PartCard({ part, onClose }) {
 function IntroCard({ view, unzip, handPresent }) {
     const info = view === 'dna' ? (unzip ? REPLICATION_INFO : DNA_INFO) : CELL_INFO[view];
     const items = view === 'dna' ? info.facts : info.diff;
+    const tr = useTr();
     return (
         <div className="panel bio-card">
-            <h2>{info.name}</h2>
-            <p className="bio-intro">{info.text}</p>
-            <div className="bio-card-label">{view === 'dna' ? 'Что важно знать' : 'Отличия'}</div>
+            <h2>{tr(info.name)}</h2>
+            <p className="bio-intro">{tr(info.text)}</p>
+            <div className="bio-card-label">{tr(view === 'dna' ? 'Что важно знать' : 'Отличия')}</div>
             <ul className="bio-diff">
-                {items.map(t => <li key={t}>{t}</li>)}
+                {items.map(t => <li key={t}>{tr(t)}</li>)}
             </ul>
             <p className="bio-hint">
                 {handPresent ? <Hand className="ico" aria-hidden="true" /> : <MousePointer2 className="ico" aria-hidden="true" />}{' '}
-                {handPresent
+                {tr(handPresent
                     ? 'Сожмите кулак в пустом месте и двигайте рукой — модель вращается. Задержите курсор на части — она выберется.'
-                    : 'Тяните мышью — вращение, колесо — масштаб. Нажмите на часть модели или выберите её в списке.'}
+                    : 'Тяните мышью — вращение, колесо — масштаб. Нажмите на часть модели или выберите её в списке.')}
             </p>
         </div>
     );
@@ -159,7 +162,7 @@ export default function BiologyLab({ onBack }) {
     const part = selected ? (dna ? DNA_PARTS : ORGANELLES)[selected] : null;
 
     const tabs = (
-        <div className="bio-seg" role="group" aria-label="Модель">
+        <div className="bio-seg" role="group" aria-label={tr('Модель')}>
             {VIEWS.map(v => (
                 <button key={v.id} className={`btn${view === v.id ? ' active' : ''}`} onClick={() => changeView(v.id)}>{tr(v.label)}</button>
             ))}
@@ -193,19 +196,19 @@ export default function BiologyLab({ onBack }) {
             </aside>
 
             {mitosis ? (
-                <nav className="lab-bottom bio-bar" aria-label="Ход деления">
+                <nav className="lab-bottom bio-bar" aria-label={tr('Ход деления')}>
                     <MitosisBar t={mitoT} playing={playing} onPlay={togglePlay} onStep={d => gotoPhase(phase + d)}
                         onScrub={scrub} labels={labels} onLabels={() => setLabels(v => !v)} />
                 </nav>
             ) : (
-            <nav className="lab-bottom bio-bar" aria-label="Управление">
-                <button className="btn btn-icon bio-zoom" onClick={() => zoomBy(1.18)} aria-label="Отдалить">−</button>
-                <button className={`btn${!selected ? ' active' : ''}`} onClick={overview}>Обзор</button>
-                <button className="btn btn-icon bio-zoom" onClick={() => zoomBy(0.85)} aria-label="Приблизить">+</button>
-                <button className={`btn${labels ? ' active' : ''}`} aria-pressed={labels} onClick={() => setLabels(v => !v)}>Подписи</button>
+            <nav className="lab-bottom bio-bar" aria-label={tr('Управление')}>
+                <button className="btn btn-icon bio-zoom" onClick={() => zoomBy(1.18)} aria-label={tr('Отдалить')}>−</button>
+                <button className={`btn${!selected ? ' active' : ''}`} onClick={overview}>{tr('Обзор')}</button>
+                <button className="btn btn-icon bio-zoom" onClick={() => zoomBy(0.85)} aria-label={tr('Приблизить')}>+</button>
+                <button className={`btn${labels ? ' active' : ''}`} aria-pressed={labels} onClick={() => setLabels(v => !v)}>{tr('Подписи')}</button>
                 {dna && (
                     <button className={`btn${unzip ? ' active' : ' btn-primary'}`} onClick={() => setUnzip(v => !v)}>
-                        {unzip ? 'Закрутить обратно' : 'Раскрутить'}
+                        {tr(unzip ? 'Закрутить обратно' : 'Раскрутить')}
                     </button>
                 )}
             </nav>

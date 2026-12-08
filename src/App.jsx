@@ -2,6 +2,7 @@ import React, { Suspense, lazy, useEffect, useState } from 'react';
 import { AIChatbot } from './components/AIChatbot';
 import { Dashboard } from './components/Dashboard';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { trFor, useLang } from './i18n/lang';
 import { HandProvider } from './hand/HandProvider';
 
 // Labs load on demand, so the menu opens fast on school laptops
@@ -26,6 +27,7 @@ function App() {
     // `visit` grows on every hash change, so #geo/seasons typed over #geo/globe remounts the lab in the new mode
     const [route, setRoute] = useState(() => ({ mode: readMode(), visit: 0 }));
     const { mode, visit } = route;
+    const lang = useLang();
 
     useEffect(() => {
         const onHash = () => setRoute(r => ({ mode: readMode(), visit: r.visit + 1 }));
@@ -45,7 +47,7 @@ function App() {
         <HandProvider>
             <ErrorBoundary key={`${mode}:${visit}`} onReset={() => setMode('menu')}>
                 {Lab ? (
-                    <Suspense fallback={<div className="loading-screen">Загружаю лабораторию…</div>}>
+                    <Suspense fallback={<div className="loading-screen">{trFor(lang, 'Загружаю лабораторию…')}</div>}>
                         <Lab onBack={() => setMode('menu')} />
                     </Suspense>
                 ) : (

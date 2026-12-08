@@ -1,5 +1,14 @@
 // Kazakh phrases, keyed by the Russian text used in the code. A missing phrase simply shows in Russian.
-export const KK = {
+// Lesson content lives in ./kk/<lab>.js, one file per laboratory.
+
+const BASE = {
+    // app frame
+    'Загружаю лабораторию…': 'Зертхана жүктелуде…',
+    'Что-то пошло не так': 'Бірдеңе дұрыс болмады',
+    'Эта лаборатория столкнулась с ошибкой. Можно вернуться в меню и продолжить урок.': 'Бұл зертханада қате шықты. Мәзірге оралып, сабақты жалғастыруға болады.',
+    'В меню': 'Мәзірге',
+    'Перезагрузить': 'Қайта жүктеу',
+
     // menu
     'Интерактивные 3D-уроки': 'Интерактивті 3D-сабақтар',
     'Доброе утро': 'Қайырлы таң',
@@ -147,3 +156,7 @@ export const KK = {
     'Нет связи с ИИ. Проверьте интернет и попробуйте ещё раз.': 'ЖИ-мен байланыс жоқ. Интернетті тексеріп, қайта көріңіз.',
     'Нет доступа к микрофону. Разрешите его в адресной строке браузера.': 'Микрофонға рұқсат жоқ. Браузердің мекенжай жолында рұқсат беріңіз.',
 };
+
+// every ./kk/<lab>.js is picked up automatically
+const LABS = import.meta.glob('./kk/*.js', { eager: true, import: 'default' });
+export const KK = Object.assign({}, BASE, ...Object.values(LABS));

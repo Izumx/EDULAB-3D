@@ -4,6 +4,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import { Sparkles } from '@react-three/drei';
 import * as THREE from 'three';
 import { Label3D } from '../../ui/three';
+import { useTr } from '../../i18n/lang';
 import { hand } from '../../hand/handStore';
 import { useHandRotate } from '../../hand/useHandRotate';
 import { ELEMENTS } from './elements';
@@ -87,6 +88,7 @@ function makePlan(atoms, mol) {
 // ---------------------------------------------------------------- atoms
 
 function AtomMesh({ item, sim, labels, glow, onPick, mode }) {
+    const tr = useTr();
     const group = useRef(null);
     const mat = useRef(null);
     const el = ELEMENTS[item.el];
@@ -121,7 +123,7 @@ function AtomMesh({ item, sim, labels, glow, onPick, mode }) {
 
     return (
         <group ref={group}
-            userData={item.ghost ? undefined : { handTarget: { id: item.key, label: `${el.name}${item.ion ? ` (ион ${item.el}${chargeSup(item.ion)})` : ''}`, onSelect: () => onPick(item.el) } }}
+            userData={item.ghost ? undefined : { handTarget: { id: item.key, label: `${tr(el.name)}${item.ion ? ` (${tr('ион')} ${item.el}${chargeSup(item.ion)})` : ''}`, onSelect: () => onPick(item.el) } }}
             onClick={e => { if (e.delta > 8) return; e.stopPropagation(); onPick(item.el); }}
             onPointerOver={e => { e.stopPropagation(); document.body.style.cursor = 'pointer'; }}
             onPointerOut={() => { document.body.style.cursor = ''; }}>

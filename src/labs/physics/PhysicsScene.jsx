@@ -9,6 +9,7 @@ import {
     world, advance, pickBody, grab, release, moveHeld, snapshot, TRAIL_POINTS, TRAIL_DOTS,
 } from './engine';
 import { makeBallTexture, makeCrateTexture, makeFeatherTexture, makeFloorTexture, makeWallTexture } from './textures';
+import { useTr } from '../../i18n/lang';
 
 const ACCENT = '#fbbf24';
 const HAND_MARGIN = 0.45;  // hand tracking is imprecise: grab within 45 cm of a body
@@ -174,6 +175,7 @@ function FeatherMesh() {
 const haloRadius = (def) => (def.shape === 'box' ? def.size * 1.45 : def.shape === 'feather' ? 0.25 : def.size);
 
 function Body({ def, index, onSelect }) {
+    const tr = useTr();
     const pos = useRef();
     const rot = useRef();
     const halo = useRef();
@@ -194,7 +196,7 @@ function Body({ def, index, onSelect }) {
     return (
         <group
             ref={pos}
-            userData={{ handTarget: { id: `phys-${def.id}`, label: `${def.name} · ${def.massLabel}`, onSelect: () => onSelect(index) } }}
+            userData={{ handTarget: { id: `phys-${def.id}`, label: `${tr(def.name)} · ${def.massLabel}`, onSelect: () => onSelect(index) } }}
         >
             <group ref={rot}>
                 {def.shape === 'ball' && <BallMesh def={def} />}
