@@ -1,11 +1,8 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-// Fonts are bundled (with Cyrillic) so the app looks right without internet access
-import '@fontsource/nunito/500.css'
-import '@fontsource/nunito/600.css'
-import '@fontsource/nunito/700.css'
-import '@fontsource/nunito/800.css'
-import '@fontsource/nunito/900.css'
+// Onest: a screen font with open, even letters that read well from the back of a classroom.
+// Bundled (Cyrillic with the Kazakh letters ә ғ қ ң ө ұ ү һ і), so it works without internet access
+import '@fontsource-variable/onest'
 import './styles/global.css'
 import App from './App.jsx'
 

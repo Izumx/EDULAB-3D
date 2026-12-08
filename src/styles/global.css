@@ -1,5 +1,6 @@
-/* EduLab 3D design system: a friendly "classroom board" look — deep navy, notebook grid, rounded type,
-   chunky buttons that look pressable, subject colours. Dark and high-contrast, so it stays readable on a projector. */
+/* EduLab 3D design system: a calm "classroom board" look — deep navy, notebook grid, chunky buttons that look
+   pressable, one colour per subject. Dark and high-contrast, so it stays readable on a projector.
+   Comfort settings (text size, contrast, motion) switch data-attributes on <html>, see src/ui/prefs.js. */
 :root {
     --bg: #0b1426;
     --bg-elev: #111d35;
@@ -9,8 +10,8 @@
     --border: rgba(255, 255, 255, 0.13);
     --border-strong: rgba(255, 255, 255, 0.28);
     --text: #f7f9fd;
-    --text-muted: #bac6dc;
-    --text-dim: #8c99b3;
+    --text-muted: #c1cbdf;
+    --text-dim: #93a0b9;
     --grid-line: rgba(148, 178, 230, 0.07);
     --press: rgba(0, 0, 0, 0.42);
     --danger: #f87171;
@@ -29,22 +30,60 @@
     --radius: 20px;
     --radius-sm: 14px;
     --shadow: 0 18px 48px rgba(0, 0, 0, 0.45);
-    --font-display: 'Nunito', system-ui, 'Segoe UI', sans-serif;
-    --font-body: 'Nunito', system-ui, 'Segoe UI', sans-serif;
+    --font-display: 'Onest Variable', 'Onest', system-ui, 'Segoe UI', sans-serif;
+    --font-body: 'Onest Variable', 'Onest', system-ui, 'Segoe UI', sans-serif;
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 
     /* Lab layout: keep these corners clear for the camera preview and the chatbot */
-    --header-h: 76px;
+    --header-h: calc(76px * var(--text-scale, 1));
     --safe-bottom-left: 230px;
+
+    /* "Text size" comfort setting multiplies the whole rem scale */
+    --text-scale: 1;
 
     color-scheme: dark;
     font-family: var(--font-body);
-    font-weight: 500;
+    font-weight: 450;
     /* Scales with screen width: ~18px on a 1366px projector, ~21px on 1080p */
-    font-size: clamp(16px, 0.55vw + 10.5px, 22px);
-    line-height: 1.45;
+    font-size: calc(clamp(16px, 0.55vw + 10.5px, 22px) * var(--text-scale));
+    line-height: 1.5;
     color: var(--text);
     background: var(--bg);
     -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    font-feature-settings: 'ss01' on;
+}
+
+:root[data-text='l'] {
+    --text-scale: 1.12;
+}
+
+:root[data-text='xl'] {
+    --text-scale: 1.25;
+}
+
+/* High contrast: solid panels, brighter borders and secondary text, thicker focus rings */
+:root[data-contrast='high'] {
+    --surface: rgba(10, 17, 33, 0.98);
+    --surface-strong: #18264a;
+    --surface-hover: #24376a;
+    --border: rgba(255, 255, 255, 0.4);
+    --border-strong: rgba(255, 255, 255, 0.7);
+    --text: #ffffff;
+    --text-muted: #e6ecf7;
+    --text-dim: #c9d3e6;
+    --grid-line: rgba(148, 178, 230, 0.04);
+}
+
+:root[data-contrast='high'] .panel,
+:root[data-contrast='high'] .btn {
+    border-width: 2px;
+}
+
+:root[data-contrast='high'] .label-3d {
+    background: #050a16;
+    border-color: #fff;
 }
 
 *,
@@ -65,10 +104,14 @@ body,
 
 h1, h2, h3, h4 {
     font-family: var(--font-display);
-    font-weight: 800;
+    font-weight: 750;
     line-height: 1.15;
     margin: 0;
-    letter-spacing: -0.005em;
+    letter-spacing: -0.015em;
+}
+
+b, strong {
+    font-weight: 700;
 }
 
 p {
@@ -301,7 +344,12 @@ p {
 
 .lab-title h1 {
     font-size: 1.45rem;
-    font-weight: 900;
+    font-weight: 750;
+}
+
+.lab-title h1,
+.lab-title p {
+    white-space: nowrap;
 }
 
 .lab-title p {
@@ -318,6 +366,24 @@ p {
     margin-left: auto;
     display: flex;
     gap: 0.6rem;
+}
+
+/* settings gear at the far right of every lab header */
+.lab-settings {
+    flex: none;
+}
+
+.lab-title + .lab-settings {
+    margin-left: auto;
+}
+
+.lab-settings svg {
+    transition: transform 0.5s var(--ease-out);
+}
+
+.lab-settings:hover svg,
+.lab-settings.hand-hover svg {
+    transform: rotate(90deg);
 }
 
 /* Side panels: positioned below the header, clear of the camera preview (bottom-left) and chatbot (bottom-right) */
@@ -397,9 +463,95 @@ p {
     position: fixed;
     inset: 0;
     display: grid;
-    place-items: center;
+    place-content: center;
+    justify-items: center;
+    gap: 1rem;
     color: var(--text-muted);
-    font: 700 1.2rem var(--font-display);
+    font: 600 1.15rem var(--font-display);
+    animation: fade-in 0.3s 0.15s ease-out both;
+}
+
+.loader-atom {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 150px;
+    height: 150px;
+}
+
+.loader-atom svg {
+    animation: loader-float 2.4s ease-in-out infinite;
+    filter: drop-shadow(0 8px 20px rgba(34, 211, 238, 0.35));
+}
+
+.loader-orbit {
+    position: absolute;
+    inset: 8px;
+    border: 2px solid rgba(148, 178, 230, 0.28);
+    border-radius: 50%;
+}
+
+.loader-orbit i {
+    position: absolute;
+    top: -6px;
+    left: 50%;
+    width: 11px;
+    height: 11px;
+    margin-left: -5.5px;
+    border-radius: 50%;
+    background: #fbbf24;
+    box-shadow: 0 0 14px #fbbf24;
+}
+
+.loader-orbit.o1 { animation: orbit-a 1.7s linear infinite; }
+.loader-orbit.o2 { animation: orbit-b 2.1s linear infinite; }
+.loader-orbit.o3 { animation: orbit-c 2.5s linear infinite; }
+.loader-orbit.o2 i { background: #22d3ee; box-shadow: 0 0 14px #22d3ee; }
+.loader-orbit.o3 i { background: #f472b6; box-shadow: 0 0 14px #f472b6; }
+
+@keyframes orbit-a {
+    from { transform: rotate(0deg) rotateX(72deg) rotateZ(0deg); }
+    to { transform: rotate(0deg) rotateX(72deg) rotateZ(360deg); }
+}
+
+@keyframes orbit-b {
+    from { transform: rotate(60deg) rotateX(72deg) rotateZ(0deg); }
+    to { transform: rotate(60deg) rotateX(72deg) rotateZ(360deg); }
+}
+
+@keyframes orbit-c {
+    from { transform: rotate(-60deg) rotateX(72deg) rotateZ(0deg); }
+    to { transform: rotate(-60deg) rotateX(72deg) rotateZ(360deg); }
+}
+
+@keyframes loader-float {
+    50% { transform: translateY(-5px); }
+}
+
+.loader-bar {
+    width: 11rem;
+    height: 5px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.08);
+    overflow: hidden;
+}
+
+.loader-bar span {
+    display: block;
+    width: 40%;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #22d3ee, #a78bfa, #f472b6);
+    animation: loader-slide 1.2s var(--ease-out) infinite;
+}
+
+@keyframes loader-slide {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(260%); }
+}
+
+@keyframes fade-in {
+    from { opacity: 0; }
 }
 
 ::-webkit-scrollbar {
@@ -411,11 +563,19 @@ p {
     border-radius: 10px;
 }
 
+/* Calm motion: the system setting, or "Animations: off" in the comfort settings */
 @media (prefers-reduced-motion: reduce) {
-    * {
+    :root:not([data-motion='full']) * {
         animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
     }
+}
+
+:root[data-motion='reduce'] * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
 }
 
 .ico-spin {
@@ -424,4 +584,228 @@ p {
 
 @keyframes ico-spin {
     to { transform: rotate(360deg); }
+}
+
+/* ---------- animated subject emblems ----------
+   Each emblem's pictogram comes alive while its card (or button) is hovered, focused or under the hand cursor.
+   The motion is short and soft, so the menu stays calm when nobody points at it. */
+.emblem * {
+    transform-box: fill-box;
+    transform-origin: center;
+}
+
+:is(.module-card:hover, .module-card:focus-within, .module-card:has(.hand-hover), .continue-btn:hover, .continue-btn.hand-hover,
+    .quiz-topic:hover, .quiz-topic.hand-hover, .quiz-topic:focus-visible, .lab-title-icon) .emblem {
+    --play: running;
+}
+
+.emblem .em-bubble { animation: em-bubble 1.6s ease-in infinite paused; }
+.emblem .em-bubble.b2 { animation-delay: -0.4s; }
+.emblem .em-bubble.b3 { animation-delay: -0.8s; }
+.emblem .em-bubble.b4 { animation-delay: -1.2s; }
+.emblem .em-dna { animation: em-twist 2.4s ease-in-out infinite paused; }
+.emblem .em-apple { animation: em-drop 1.4s cubic-bezier(0.5, 0, 0.5, 1) infinite paused; }
+.emblem .em-arrow { animation: em-nudge 1.4s ease-in-out infinite paused; }
+.emblem .em-star { animation: em-twinkle 1.6s ease-in-out infinite paused; }
+.emblem .em-star.s2 { animation-delay: -0.8s; }
+.emblem .em-cube { animation: em-float 2s ease-in-out infinite paused; }
+.emblem .em-meridian { animation: em-spin-y 2.4s linear infinite paused; }
+.emblem .em-meridian.m2 { animation-delay: -1.2s; }
+.emblem .em-trophy { animation: em-wobble 1.8s ease-in-out infinite paused; transform-origin: 50% 100%; }
+.emblem .em-qstar { animation: em-twinkle 1.2s ease-in-out infinite paused; }
+
+.emblem * {
+    animation-play-state: var(--play, paused) !important;
+}
+
+/* the lab header emblem only plays its loop once the lab opens, then rests */
+.lab-title-icon .emblem * {
+    animation-iteration-count: 2 !important;
+}
+
+@keyframes em-bubble {
+    0% { transform: translateY(0); opacity: 1; }
+    80% { opacity: 1; }
+    100% { transform: translateY(-9px); opacity: 0; }
+}
+
+@keyframes em-twist {
+    0%, 100% { transform: scaleX(1); }
+    50% { transform: scaleX(-1); }
+}
+
+@keyframes em-drop {
+    0%, 100% { transform: translateY(-2px); }
+    45% { transform: translateY(4px) scaleY(0.94); }
+    60% { transform: translateY(1px); }
+}
+
+@keyframes em-nudge {
+    0%, 100% { transform: translateY(-2px); opacity: 0.7; }
+    50% { transform: translateY(3px); opacity: 1; }
+}
+
+@keyframes em-twinkle {
+    0%, 100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    50% { transform: scale(0.55) rotate(45deg); opacity: 0.6; }
+}
+
+@keyframes em-float {
+    0%, 100% { transform: translateY(1.5px); }
+    50% { transform: translateY(-2.5px); }
+}
+
+@keyframes em-spin-y {
+    0% { transform: scaleX(1); }
+    25% { transform: scaleX(0.05); }
+    50% { transform: scaleX(-1); }
+    75% { transform: scaleX(0.05); }
+    100% { transform: scaleX(1); }
+}
+
+@keyframes em-wobble {
+    0%, 100% { transform: rotate(0deg); }
+    25% { transform: rotate(-8deg); }
+    75% { transform: rotate(8deg); }
+}
+
+/* the menu logo floats gently */
+.logo-animated {
+    animation: logo-float 4s ease-in-out infinite;
+    filter: drop-shadow(0 6px 16px rgba(34, 211, 238, 0.3));
+}
+
+@keyframes logo-float {
+    50% { transform: translateY(-3px) rotate(-2deg); }
+}
+
+/* ---------- lab entrance ----------
+   The scene fades in, panels slide in from their own edge, so the eye knows where everything lives. */
+.lab {
+    animation: lab-in 0.45s var(--ease-out) both;
+}
+
+.lab-header {
+    animation: slide-down 0.5s var(--ease-out) both;
+}
+
+.lab-left {
+    animation: slide-left 0.55s 0.08s var(--ease-out) both;
+}
+
+.lab-right {
+    animation: slide-right 0.55s 0.12s var(--ease-out) both;
+}
+
+.lab-bottom {
+    animation: slide-up 0.55s 0.16s var(--ease-out) both;
+}
+
+.lab-toast {
+    animation: toast-pop 0.45s var(--ease-spring) both;
+}
+
+.lab-title-icon {
+    animation: icon-pop 0.6s 0.1s var(--ease-spring) both;
+}
+
+@keyframes lab-in {
+    from { opacity: 0; }
+}
+
+@keyframes slide-down {
+    from { translate: 0 -16px; opacity: 0; }
+}
+
+@keyframes slide-left {
+    from { translate: -24px 0; opacity: 0; }
+}
+
+@keyframes slide-right {
+    from { translate: 24px 0; opacity: 0; }
+}
+
+@keyframes slide-up {
+    from { translate: 0 20px; opacity: 0; }
+}
+
+@keyframes toast-pop {
+    from { translate: 0 -10px; scale: 0.85; opacity: 0; }
+}
+
+@keyframes icon-pop {
+    from { scale: 0.4; rotate: -20deg; opacity: 0; }
+}
+
+/* ---------- confetti canvas (src/ui/celebrate.js) ---------- */
+.celebrate-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 3000;
+    pointer-events: none;
+}
+
+/* buttons: a soft lift on hover (mouse or hand) */
+.btn:not(:disabled):hover,
+.btn:not(:disabled).hand-hover {
+    translate: 0 -1px;
+}
+
+.btn:not(:disabled):active {
+    translate: 0 0;
+}
+
+/* a glowing call-to-action that breathes, used for the main "turn on hand control" button */
+.btn-glow {
+    animation: btn-breathe 2.8s ease-in-out infinite;
+}
+
+@keyframes btn-breathe {
+    0%, 100% { box-shadow: 0 4px 0 color-mix(in srgb, var(--accent) 50%, #000), 0 0 0 0 color-mix(in srgb, var(--accent) 40%, transparent); }
+    50% { box-shadow: 0 4px 0 color-mix(in srgb, var(--accent) 50%, #000), 0 0 0 8px color-mix(in srgb, var(--accent) 0%, transparent); }
+}
+
+.btn .wave {
+    transform-origin: 50% 90%;
+    animation: hand-wave 2.8s ease-in-out infinite;
+}
+
+@keyframes hand-wave {
+    0%, 60%, 100% { transform: rotate(0deg); }
+    70% { transform: rotate(-14deg); }
+    80% { transform: rotate(12deg); }
+    90% { transform: rotate(-8deg); }
+}
+
+/* ---------- narrow screens (1024 x 768 projectors): the header keeps every button on screen ---------- */
+/* larger text: the mode name is already on the tab bar, so the subtitle steps aside */
+:root:is([data-text='l'], [data-text='xl']) .lab-title p {
+    display: none;
+}
+
+@media (max-width: 1240px) {
+    .lab-header {
+        gap: 0.6rem;
+        padding: 0 0.8rem;
+    }
+
+    .lab-title p {
+        display: none;
+    }
+
+    .lab-header-actions {
+        gap: 0.45rem;
+    }
+}
+
+@media (max-width: 1100px) {
+    .lab-title h1 {
+        display: none;
+    }
+
+    .lab-header .btn:not(.btn-icon) {
+        padding: 0 0.85rem;
+    }
 }

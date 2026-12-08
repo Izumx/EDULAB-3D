@@ -1,10 +1,12 @@
-// Shared frame for every lab: header with a big back button, the subject emblem, title, and optional actions.
+// Shared frame for every lab: header with a big back button, the subject emblem, title, optional actions,
+// and the settings button (hand control and comfort settings without leaving the lesson).
 // Put the lab's <LabCanvas> and panels (.lab-left / .lab-right / .lab-bottom) inside as children.
 import React from 'react';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Settings } from 'lucide-react';
 import { Emblem } from './Emblem';
 import { SUBJECT_BY_ID } from './subjects';
 import { useTr } from '../i18n/lang';
+import { openDialog } from './dialogs';
 
 export function LabShell({ subject, title, subtitle, onBack, actions, children }) {
     const tr = useTr();
@@ -22,6 +24,9 @@ export function LabShell({ subject, title, subtitle, onBack, actions, children }
                     </div>
                 </div>
                 {actions && <div className="lab-header-actions">{actions}</div>}
+                <button className="btn btn-icon lab-settings" onClick={() => openDialog('settings')} aria-label={tr('Настройки')} title={tr('Настройки')}>
+                    <Settings aria-hidden="true" />
+                </button>
             </header>
         </div>
     );

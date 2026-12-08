@@ -12,6 +12,7 @@ import Confetti from './Confetti';
 import { TOPICS, MIXED } from './questions';
 import { LETTERS, TEAMS, TIMER_SECONDS, buildRound, resultTitle, topicById } from './quizLogic';
 import './quiz.css';
+import { playSound } from '../../ui/sound';
 
 const SETTINGS_KEY = 'edulab_quiz_settings_v1';
 const COUNTS = [5, 10, 15];
@@ -319,6 +320,7 @@ export default function QuizLab({ onBack }) {
         setChosen(i);
         setResults(r => [...r, ok]);
         setLocked(true);
+        playSound(ok ? 'success' : 'error');
         if (ok && el) {
             const rect = el.getBoundingClientRect();
             confettiRef.current?.burst(rect.left + rect.width / 2, rect.top + rect.height / 2, 60);
@@ -330,6 +332,7 @@ export default function QuizLab({ onBack }) {
             setPhase('results');
             setLocked(true);
             const correct = results.filter(Boolean).length;
+            if (correct > 0) playSound('success');
             if (round.teams || correct / results.length >= 0.5) confettiRef.current?.rain(260);
             else if (correct > 0) confettiRef.current?.rain(80);
             return;

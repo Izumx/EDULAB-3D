@@ -7,6 +7,7 @@ import { useTr } from '../../i18n/lang';
 import { BY_ID, formulaParts } from './match';
 import { MAX_COEF, REACTIONS, balanceRows, isBalanced } from './reactions';
 import ReactionScene from './ReactionScene';
+import { celebrate } from '../../ui/celebrate';
 
 const CAMERA = { position: [0, 1.2, 14], fov: 45, near: 0.1, far: 150 };
 
@@ -94,6 +95,7 @@ export default function ReactionMode({ labels, zoom }) {
 
     const onDone = useCallback(() => {
         setDone(true);
+        celebrate();
         setSolvedIds(s => new Set(s).add(rid));
     }, [rid]);
 

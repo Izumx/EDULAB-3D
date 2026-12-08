@@ -2,6 +2,10 @@ import React, { Suspense, lazy, useEffect, useState } from 'react';
 import { AIChatbot } from './components/AIChatbot';
 import { Dashboard } from './components/Dashboard';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { HandTutorial } from './components/HandTutorial';
+import { SettingsDialog } from './components/SettingsDialog';
+import { Loader } from './ui/Loader';
+import { rememberLesson } from './ui/lastLesson';
 import { trFor, useLang } from './i18n/lang';
 import { HandProvider } from './hand/HandProvider';
 
@@ -29,6 +33,11 @@ function App() {
     const { mode, visit } = route;
     const lang = useLang();
 
+    // remember the last lesson, so the menu can offer "Continue"
+    useEffect(() => {
+        if (mode !== 'menu') rememberLesson(window.location.hash.slice(1));
+    }, [mode, visit]);
+
     useEffect(() => {
         const onHash = () => setRoute(r => ({ mode: readMode(), visit: r.visit + 1 }));
         window.addEventListener('hashchange', onHash);
@@ -47,7 +56,7 @@ function App() {
         <HandProvider>
             <ErrorBoundary key={`${mode}:${visit}`} onReset={() => setMode('menu')}>
                 {Lab ? (
-                    <Suspense fallback={<div className="loading-screen">{trFor(lang, 'Загружаю лабораторию…')}</div>}>
+                    <Suspense fallback={<Loader text={trFor(lang, 'Загружаю лабораторию…')} />}>
                         <Lab onBack={() => setMode('menu')} />
                     </Suspense>
                 ) : (
@@ -55,6 +64,8 @@ function App() {
                 )}
             </ErrorBoundary>
             <AIChatbot mode={mode} />
+            <SettingsDialog />
+            <HandTutorial />
         </HandProvider>
     );
 }

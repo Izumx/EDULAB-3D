@@ -14,6 +14,8 @@ import ChemScene from './ChemScene';
 import ReactionMode from './ReactionMode';
 import { initialLabMode, rememberLabMode } from '../../ui/labMode';
 import './chemistry.css';
+import { celebrate } from '../../ui/celebrate';
+import { playSound } from '../../ui/sound';
 
 const CAMERA = { position: [0, 0.4, 12], fov: 45, near: 0.1, far: 120 };
 const SYMBOLS = Object.keys(ELEMENTS);
@@ -273,10 +275,12 @@ export default function ChemistryLab({ onBack }) {
     const connect = () => {
         if (!exact) {
             setShakeKey(k => k + 1);
+            playSound('error');
             setMessage([atoms.length < 2 ? 'Нужно хотя бы два атома.' : 'Из этих атомов вещество из каталога не получается. Нажмите «Подсказка».']);
             return;
         }
         setMol(exact);
+        if (!task || task.done) playSound('success');
         setFormKey(k => k + 1);
         setHints(false);
         setMessage(null);
@@ -285,7 +289,9 @@ export default function ChemistryLab({ onBack }) {
                 setSolved(n => n + 1);
                 setTask(t => ({ ...t, done: true }));
                 setToast({ ok: true, text: ['Верно! {name} — ', { name: exact.name }], formula: exact.formula });
+                celebrate();
             } else {
+                playSound('error');
                 setToast({ ok: false, text: ['Получилось другое вещество: {gotLow}. А нужно: {needLow}', { gotLow: exact.name, needLow: task.mol.name }] });
             }
         }

@@ -16,6 +16,7 @@ export const hand = {
     gesture: 'None',      // MediaPipe gesture name: Open_Palm, Closed_Fist, Pointing_Up, Thumb_Up, ...
     landmarks: null,      // raw 21 landmarks of the tracked hand (for the preview skeleton)
     hover3d: null,        // { id, label, onSelect } of the 3D target under the cursor (set by <HandPointer/>)
+    uiTarget: null,       // DOM control the cursor is on or snapped to (set by the cursor in HandProvider)
 };
 
 const listeners = new Map(); // type -> Set<fn>

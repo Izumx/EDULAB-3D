@@ -8,6 +8,7 @@ const DEFAULTS = {
     sensitivity: 'medium', // how much of the camera frame maps to the whole screen
     dwellMs: 1000,         // hold the cursor on a button this long to press it (0 = off)
     showPreview: true,
+    magnet: true,          // the cursor snaps to the nearest button, so small targets are easy to hit
 };
 
 // Central part of the camera frame that maps to the full screen. Smaller box = less arm movement needed.

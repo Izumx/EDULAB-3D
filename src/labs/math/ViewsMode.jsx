@@ -7,6 +7,7 @@ import VoxelScene from './VoxelScene';
 import { HeightGrid, ViewTriple } from './ViewsPanels';
 import { MAX_H, allMatch, compareViews, cubeCount, emptyFigure, idx, randomFigure } from './voxels';
 import { mulberry } from './geom';
+import { celebrate } from '../../ui/celebrate';
 
 const CAMERA = { position: [0, 4, 11.5], fov: 45, near: 0.1, far: 100 };
 
@@ -32,6 +33,7 @@ export default function ViewsMode() {
             const identical = next.every((v, i) => v === task.target[i]);
             setTask(t => ({ ...t, done: true }));
             setSolved(n => n + 1);
+            celebrate();
             setToast({ ok: true, text: identical ? 'Верно! Все три вида совпали.' : 'Верно! Все три вида совпали. У этих видов бывает несколько разных фигур — вы нашли одну из них.' }); // translated when shown
         }
     };

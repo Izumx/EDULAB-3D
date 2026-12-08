@@ -132,7 +132,7 @@ function markLost() {
 function setGrab(value) {
     hand.grabbing = value;
     if (value) {
-        hand.grabOverUI = isOverUI(hand.x, hand.y);
+        hand.grabOverUI = isOverUI(hand.x, hand.y) || !!hand.uiTarget; // snapped to a button counts too
         emitHand('grabstart', { x: hand.x, y: hand.y, overUI: hand.grabOverUI });
     } else {
         emitHand('grabend', { x: hand.x, y: hand.y, vx: hand.vx, vy: hand.vy, overUI: hand.grabOverUI });
